@@ -2,10 +2,10 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { AUDIO, SHIFT_WALL_PAUSE, SHIFT_WALL_TELEGRAPH } from '@/config';
 
-// A Shift Wall's sounds run from its warning: chirps, then the recording,
-// whose hit has to land as the hole slides, then two notes once it has died
-// away, all while the music is out and the wall holds. The recording is cut
-// to that timing, so these read the file itself.
+// A Shift Wall's sounds run from its warning: alert beeps, then the voice
+// saying "SHIFT", whose vowel has to land as the hole slides, then two notes
+// once it's over, all while the music is out and the wall holds. The
+// recording is cut to that timing, so these read the file itself.
 const FILE = new URL('../src/assets/audio/shift-wall.wav', import.meta.url);
 const WINDOW_MS = 20;
 
@@ -53,29 +53,37 @@ describe('a Shift Wall, heard', () => {
   const { rate, samples } = readWav(readFileSync(FILE));
   const levels = windowLevels(rate, samples, sound.atMs);
   const loudest = Math.max(...levels.map((w) => w.rms));
-  const chirpsEnd = (before.chirps - 1) * before.gapMs + before.chirpMs;
+  const beepsEnd = (before.beeps - 1) * before.gapMs + before.beepMs;
   const soundEnd = sound.atMs + (samples.length / rate) * 1000;
   const notesEnd = after.atMs + (after.hz.length - 1) * after.gapMs + after.noteMs;
 
-  it('chirps before the recording starts', () => {
-    expect(chirpsEnd).toBeLessThanOrEqual(sound.atMs);
+  it('beeps the alert before the word starts', () => {
+    expect(before.beeps).toBeGreaterThan(1);
+    expect(before.beepMs).toBeLessThan(before.gapMs);
+    expect(beepsEnd).toBeLessThanOrEqual(sound.atMs);
   });
 
-  it('hits as the hole slides: within 6 dB of its peak first just after, never before', () => {
-    const hit = levels.find((w) => w.rms >= loudest / 2);
-    expect(hit?.ms).toBeGreaterThanOrEqual(SHIFT_WALL_TELEGRAPH - WINDOW_MS);
-    expect(hit?.ms).toBeLessThanOrEqual(SHIFT_WALL_TELEGRAPH + 20);
+  it('says the vowel just after the hole slides: within 6 dB of its peak first then, never before', () => {
+    const vowel = levels.find((w) => w.rms >= loudest / 2);
+    expect(vowel?.ms).toBeGreaterThanOrEqual(SHIFT_WALL_TELEGRAPH);
+    expect(vowel?.ms).toBeLessThanOrEqual(SHIFT_WALL_TELEGRAPH + 60);
   });
 
-  it('plays the last notes once the hit has died away, and ends them and the recording while the wall holds', () => {
-    const atNotes = levels.find((w) => w.ms >= after.atMs);
-    // Gone quiet (20 dB down) by the notes, if not over.
-    if (atNotes !== undefined) expect(atNotes.rms).toBeLessThanOrEqual(loudest / 10);
+  it('keeps the word\'s "t": a burst in its last 100 ms, 20 dB over the silence just before it', () => {
+    const tail = levels.filter((w) => w.ms >= soundEnd - 100);
+    const burst = tail.reduce((a, b) => (b.rms > a.rms ? b : a));
+    const gap = levels.filter((w) => w.ms >= soundEnd - 200 && w.ms + WINDOW_MS <= burst.ms);
+    expect(Math.min(...gap.map((w) => w.rms))).toBeLessThanOrEqual(burst.rms / 10);
+  });
+
+  it('plays the last notes once the word is over, and ends them and the word while the wall holds', () => {
+    // Anything of the word left under the notes is at least 20 dB down.
+    for (const w of levels.filter((l) => l.ms >= after.atMs)) expect(w.rms).toBeLessThanOrEqual(loudest / 10);
     expect(notesEnd).toBeLessThanOrEqual(SHIFT_WALL_PAUSE);
     expect(soundEnd).toBeLessThanOrEqual(SHIFT_WALL_PAUSE);
   });
 
-  it('takes the music out by the time the recording starts, and back in only after every part', () => {
+  it('takes the music out by the time the word starts, and back in only after every part', () => {
     expect(music.level).toBeGreaterThanOrEqual(0);
     expect(music.level).toBeLessThan(1);
     expect(music.outMs).toBeLessThanOrEqual(sound.atMs);

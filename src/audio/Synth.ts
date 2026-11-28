@@ -3,12 +3,13 @@ import { audioFile } from '@/audio/audio-file';
 import { AUDIO } from '@/config';
 import { clickHz, fanfareHz, noteHz, whompHz } from '@/logic/sound-levels';
 
-// The Shift Wall's hit, the user's recording: Boot starts loading it, so
-// it's ready by the first Shift Wall.
+// The Shift Wall's spoken "SHIFT", the user's recording: Boot starts loading
+// it, so it's ready by the first Shift Wall.
 export const loadShiftWallSound = audioFile(shiftWallUrl);
 
 const SILENT = 0.0001; // exponential ramps can't reach 0
 const STOP_MARGIN = 0.05; // s a source runs past its envelope, so it never clicks off
+const BEEP_RELEASE_MS = 8; // an alert beep's fall: quick, so it switches off like an alarm's
 const PULSE_HARMONICS = 32; // the browser band-limits the wave; more adds nothing audible
 const sec = (ms: number) => ms / 1000;
 
@@ -34,11 +35,11 @@ function pulseWave(ctx: BaseAudioContext, duty: number): PeriodicWave {
 }
 
 // Every sound effect (PLAN.md §10, M9): synthesized with Web Audio, except
-// the Shift Wall's hit, a recording; the music is in Music.ts. Sounds are
-// skipped unless the context is running, so nothing queues up before the
-// browser unlocks audio on the first click, or plays while the window is
-// blurred. Plain Web Audio, no Phaser: the scene hands in Phaser's context
-// and master node, so Phaser's mute and volume still apply.
+// the Shift Wall's spoken "SHIFT", a recording; the music is in Music.ts.
+// Sounds are skipped unless the context is running, so nothing queues up
+// before the browser unlocks audio on the first click, or plays while the
+// window is blurred. Plain Web Audio, no Phaser: the scene hands in Phaser's
+// context and master node, so Phaser's mute and volume still apply.
 export class Synth {
   private readonly out: GainNode;
   private readonly crunch: AudioBuffer;
@@ -116,20 +117,20 @@ export class Synth {
   }
 
   // A Shift Wall, from its warning (AUDIO.shiftWall), each part heard from the
-  // side the hole is going: rising chirps, then the recording, whose hit
-  // lands as the hole slides (skipped if the file hasn't loaded), then two
-  // notes up once it has died away.
+  // side the hole is going: alert beeps, then the voice saying "SHIFT", its
+  // vowel as the hole slides (skipped if the file hasn't loaded), then two
+  // notes up once it's over.
   shiftWall(dir: -1 | 1): void {
     if (!this.running) return;
     const { before, sound, after } = AUDIO.shiftWall;
     const start = this.ctx.currentTime;
 
-    const chirpSide = this.panner(dir * before.pan);
-    for (let i = 0; i < before.chirps; i++) {
+    const beepSide = this.panner(dir * before.pan);
+    for (let i = 0; i < before.beeps; i++) {
       const at = start + sec(i * before.gapMs);
-      const chirp = this.tone('square', before.fromHz, at, before.chirpMs);
-      chirp.frequency.exponentialRampToValueAtTime(before.toHz, at + sec(before.chirpMs));
-      chirp.connect(this.filter('lowpass', before.toHz * 3)).connect(this.envelope(before.gain, 5, before.chirpMs, at, chirpSide));
+      this.tone('square', before.hz, at, before.beepMs)
+        .connect(this.filter('lowpass', before.hz * 5))
+        .connect(this.heldEnvelope(before.gain, 2, before.beepMs - BEEP_RELEASE_MS, before.beepMs, at, beepSide));
     }
 
     if (this.shiftWallSound !== null) {
@@ -205,13 +206,20 @@ export class Synth {
   }
 
   // Like envelope(), but sustains `peak` until holdMs before fading.
-  private heldEnvelope(peak: number, attackMs: number, holdMs: number, endMs: number, at: number): GainNode {
+  private heldEnvelope(
+    peak: number,
+    attackMs: number,
+    holdMs: number,
+    endMs: number,
+    at: number,
+    to: AudioNode = this.out,
+  ): GainNode {
     const gain = this.ctx.createGain();
     gain.gain.setValueAtTime(SILENT, at);
     gain.gain.exponentialRampToValueAtTime(peak, at + sec(attackMs));
     gain.gain.setValueAtTime(peak, at + sec(holdMs));
     gain.gain.exponentialRampToValueAtTime(SILENT, at + sec(endMs));
-    gain.connect(this.out);
+    gain.connect(to);
     return gain;
   }
 
