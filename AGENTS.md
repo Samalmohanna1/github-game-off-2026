@@ -157,7 +157,7 @@ src/
   audio/
     audio-file.ts          # audioFile(): a loader that fetches and decodes a bundled sound file once
     Synth.ts               # Web Audio sound effects: tick, click, slip, fanfare, hit, whomp, synthesized; the Shift Wall's, the recording (loadShiftWallSound())
-    Music.ts               # loadMusic(): the track, fetched and decoded once; Music: a buffer looping in a style (the track as a run's music, stopped when the player loses, or the game over's, slowed, muffled, echoing; or Standby)
+    Music.ts               # loadMusic(): the track, fetched and decoded once; Music: a buffer looping in a style (the track as a run's music, stopped when the player loses, or the game over's, slowed, muffled, echoing; or Standby), with duck() to dip it under the Shift Wall's sound
     standby.ts             # loadStandby(): the menus' Standby, rendered once offline into a seamless loop; startMenuMusic() / stopMenuMusic()
   data/                    # PURE: static game data
     keyboard.ts            # QWERTY row/x (with stagger), hand, finger per letter
@@ -905,9 +905,13 @@ Work through **PLAN.md §10** one milestone at a time.
     wall moves on; `tests/shift-wall-sound.test.ts` reads the file to check.
     The file was made mono, high-passed at 50 Hz and cut to that timing, its
     riser was lifted 9 dB above 300 Hz to carry over the music, and it peaks
-    at -1.2 dBTP. If `SHIFT_WALL_TELEGRAPH` changes, the file needs a new
-    cut. (Rising chirps, then a whoosh as the hole slid, until the
-    recording.)
+    at -1.2 dBTP. The hit was nearly all boom under 500 Hz and read as
+    muffled over the music, so it got an edge: harmonics at 0.8-3 kHz,
+    saturated from its upper part, fading over ~180 ms, and 4 dB less boom
+    below 160 Hz. The music dips while it plays (`Music.duck()`,
+    `AUDIO.shiftWall.duck`): 6 dB down by the hit, back as the wall moves
+    on. If `SHIFT_WALL_TELEGRAPH` changes, the file needs a new cut.
+    (Rising chirps, then a whoosh as the hole slid, until the recording.)
   - On a fail: a hit at once, a chip thump under a short smack of crunchy
     8-bit noise, then "whomp whomp whooom" as the figure lands: G, Eb, C,
     each bending down into its pitch over the triangle an octave under it,
