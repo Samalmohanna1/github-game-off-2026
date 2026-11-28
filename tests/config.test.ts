@@ -171,7 +171,6 @@ describe('audio (M9)', () => {
       fanfare.gain,
       shiftWall.before.gain,
       shiftWall.sound.gain,
-      shiftWall.after.gain,
       hit.gain,
       hit.smackGain,
       whomp.gain,

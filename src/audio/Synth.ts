@@ -3,8 +3,8 @@ import { audioFile } from '@/audio/audio-file';
 import { AUDIO } from '@/config';
 import { clickHz, fanfareHz, noteHz, whompHz } from '@/logic/sound-levels';
 
-// The Shift Wall's spoken "SHIFT", the user's recording: Boot starts loading
-// it, so it's ready by the first Shift Wall.
+// The Shift Wall's spoken "SHIFT WALL", the user's recording: Boot starts
+// loading it, so it's ready by the first Shift Wall.
 export const loadShiftWallSound = audioFile(shiftWallUrl);
 
 const SILENT = 0.0001; // exponential ramps can't reach 0
@@ -35,11 +35,12 @@ function pulseWave(ctx: BaseAudioContext, duty: number): PeriodicWave {
 }
 
 // Every sound effect (PLAN.md §10, M9): synthesized with Web Audio, except
-// the Shift Wall's spoken "SHIFT", a recording; the music is in Music.ts.
-// Sounds are skipped unless the context is running, so nothing queues up
-// before the browser unlocks audio on the first click, or plays while the
-// window is blurred. Plain Web Audio, no Phaser: the scene hands in Phaser's
-// context and master node, so Phaser's mute and volume still apply.
+// the Shift Wall's spoken "SHIFT WALL", a recording; the music is in
+// Music.ts. Sounds are skipped unless the context is running, so nothing
+// queues up before the browser unlocks audio on the first click, or plays
+// while the window is blurred. Plain Web Audio, no Phaser: the scene hands
+// in Phaser's context and master node, so Phaser's mute and volume still
+// apply.
 export class Synth {
   private readonly out: GainNode;
   private readonly crunch: AudioBuffer;
@@ -117,12 +118,11 @@ export class Synth {
   }
 
   // A Shift Wall, from its warning (AUDIO.shiftWall), each part heard from the
-  // side the hole is going: alert beeps, then the voice saying "SHIFT", its
-  // vowel as the hole slides (skipped if the file hasn't loaded), then two
-  // notes up once it's over.
+  // side the hole is going: alert beeps, then the voice saying "SHIFT WALL",
+  // its "i" as the hole slides (skipped if the file hasn't loaded).
   shiftWall(dir: -1 | 1): void {
     if (!this.running) return;
-    const { before, sound, after } = AUDIO.shiftWall;
+    const { before, sound } = AUDIO.shiftWall;
     const start = this.ctx.currentTime;
 
     const beepSide = this.panner(dir * before.pan);
@@ -141,14 +141,6 @@ export class Synth {
       source.connect(level).connect(this.panner(dir * sound.pan));
       source.start(start + sec(sound.atMs));
     }
-
-    const noteSide = this.panner(dir * after.pan);
-    after.hz.forEach((hz, i) => {
-      const at = start + sec(after.atMs + i * after.gapMs);
-      this.tone(after.wave, hz, at, after.noteMs)
-        .connect(this.filter('lowpass', hz * 6))
-        .connect(this.envelope(after.gain, 3, after.noteMs, at, noteSide));
-    });
   }
 
   // The wall hits the figure: a low chip thump under a crunchy 8-bit smack,
@@ -196,12 +188,12 @@ export class Synth {
   }
 
   // Silence up to `peak` over attackMs, then back to silence by endMs.
-  private envelope(peak: number, attackMs: number, endMs: number, at: number, to: AudioNode = this.out): GainNode {
+  private envelope(peak: number, attackMs: number, endMs: number, at: number): GainNode {
     const gain = this.ctx.createGain();
     gain.gain.setValueAtTime(SILENT, at);
     gain.gain.exponentialRampToValueAtTime(peak, at + sec(attackMs));
     gain.gain.exponentialRampToValueAtTime(SILENT, at + sec(endMs));
-    gain.connect(to);
+    gain.connect(this.out);
     return gain;
   }
 

@@ -685,8 +685,8 @@ export const BLOCK_LIMP = { ms: 450, tiltDeg: 14 } as const;
 export const CLOSE_CALL_SLOWMO = { scale: 0.3, ms: 650 } as const;
 
 // Audio (PLAN.md §10, M9): the sound effects are synthesized with Web Audio,
-// except the Shift Wall's spoken "SHIFT", a recording; the music is the
-// other sound file.
+// except the Shift Wall's spoken "SHIFT WALL", a recording; the music is
+// the other sound file.
 // Gains are 0-1 under `master`; Hz for pitches, ms for times; pan runs -1
 // (left) to 1 (right). A sound's `wave` is an oscillator type, or 'pulse' for
 // a chiptune pulse wave of `pulseDuty`.
@@ -779,27 +779,26 @@ export const AUDIO = {
   // - before: an alert, three steady square beeps on C6, switched cleanly on
   //   and off (held envelope) like an alarm. Picked from rendered options,
   //   then made 3 dB louder.
-  // - sound: the user's voice saying "SHIFT" (src/assets/audio/shift-wall.wav),
-  //   sped up like tape to 1.33x, which raises it 5 semitones so its vowel
-  //   sits on C4, nearer the game's other sounds (picked from options). The
-  //   take was made mono and high-passed at 50 Hz; the "sh", "f" and "t" were
-  //   high-passed at 700 Hz to lose a drone under them, the faint "f" lifted
-  //   12 dB and the "t" 8 dB, and the silence before the "t" shortened. The
-  //   vowel reaches full strength 145 ms in, just after the hole slides
-  //   (SHIFT_WALL_TELEGRAPH), and the "t" lands 556 ms in. It peaks at
-  //   -1.2 dBTP, so gain can't go much higher. Panned less, as it's a voice.
-  // - after: two notes up, G5 then C6, once the "t" is over: line up again.
-  // - music: the run's music fades out by the time the word starts, so
-  //   nothing blurs the cue, holds out until the last note is over, then
-  //   fades back in. (A 6 dB dip, and an edge added to the hit, still
-  //   sounded muddy over it.)
+  // - sound: the user's voice saying "SHIFT WALL" (src/assets/audio/
+  //   shift-wall.wav), at its own pitch, sped up 1.2x without changing it
+  //   (picked from options; raising the pitch made it sound like a kid).
+  //   The "sh" was cut to its last 130 ms so the "i" reaches full strength
+  //   145 ms in, just after the hole slides (SHIFT_WALL_TELEGRAPH). The hum
+  //   under the take is filtered out: below 700 Hz in the consonants and the
+  //   gap before "wall", below 150 Hz under the voice. The faint "f" is 6 dB
+  //   up; the "t" is released into "wall". 1.31 s long, so "wall" carries on
+  //   after the wall moves again; it closes the cue. It peaks at -1.2 dBTP,
+  //   so gain can't go much higher. Panned less, as it's a voice.
+  // - music: the run's music dips to `level` (12 dB down) by the time the
+  //   voice starts, keeps playing low behind it, and comes back up once the
+  //   phrase is over. (Fading it right out was too much; a 6 dB dip was too
+  //   little for the old sound, which was muddy over it.)
   // tests/shift-wall-sound.test.ts reads the file and checks the timings.
   // (Until the recording: rising chirps, then a whoosh as the hole slid.)
   shiftWall: {
     before: { gain: 0.31, hz: 1046.5, beeps: 3, beepMs: 50, gapMs: 75, pan: 0.7 },
     sound: { gain: 0.9, atMs: 200, pan: 0.5 },
-    after: { gain: 0.22, wave: 'pulse', hz: [783.99, 1046.5], noteMs: 60, gapMs: 85, atMs: 820, pan: 0.7 },
-    music: { level: 0, outMs: 120, holdMs: 845, inMs: 400 },
+    music: { level: 0.25, downMs: 150, holdMs: 1360, upMs: 500 },
   },
   // The wall hits the figure, at once: a thump on the chip bass voice under a
   // short smack of crunchy 8-bit noise (white noise held smackCrushHz times a
