@@ -20,6 +20,15 @@ export interface MusicStyle {
 // A buffer of music, loaded or made once and shared.
 export type MusicLoader = (ctx: BaseAudioContext) => Promise<AudioBuffer | null>;
 
+// A moment's dip in the music, so a sound reads over it: down by `db` over
+// attackMs, held for holdMs, then back over releaseMs.
+export interface Duck {
+  readonly db: number;
+  readonly attackMs: number;
+  readonly holdMs: number;
+  readonly releaseMs: number;
+}
+
 // Music looping from the top, in one style: by default the track, as a run's
 // music (AUDIO.music), stopped when the player loses, or as the game over's
 // (AUDIO.gameOverMusic); or the menus' Standby (src/audio/standby.ts),
@@ -28,6 +37,7 @@ export type MusicLoader = (ctx: BaseAudioContext) => Promise<AudioBuffer | null>
 // loop is gapless, and the track and Standby are both cut to loop.
 export class Music {
   private readonly out: GainNode;
+  private readonly ducker: GainNode; // before `out`, so a dip never fights its fades
   private source: AudioBufferSourceNode | null = null;
   private stopped = false;
 
@@ -39,6 +49,8 @@ export class Music {
   ) {
     this.out = ctx.createGain();
     this.out.connect(destination);
+    this.ducker = ctx.createGain();
+    this.ducker.connect(this.out);
   }
 
   // Plays as soon as the music is ready, unless stopped by then.
@@ -63,13 +75,25 @@ export class Music {
         tail = tail.connect(lowpass);
       }
       if (echo !== undefined) tail = tail.connect(this.echo(echo.ms, echo.feedback));
-      tail.connect(this.out);
+      tail.connect(this.ducker);
       // The echo keeps its loop running, so let go of the whole graph once
       // the fade-out is over.
       source.onended = () => this.out.disconnect();
       source.start();
       this.source = source;
     });
+  }
+
+  // Dips the music for a moment (a Shift Wall's sound, AUDIO.shiftWall.duck).
+  duck({ db, attackMs, holdMs, releaseMs }: Duck): void {
+    const gain = this.ducker.gain;
+    const at = this.ctx.currentTime;
+    const low = 10 ** (-db / 20);
+    gain.cancelScheduledValues(at);
+    gain.setValueAtTime(gain.value, at);
+    gain.linearRampToValueAtTime(low, at + attackMs / 1000);
+    gain.setValueAtTime(low, at + (attackMs + holdMs) / 1000);
+    gain.linearRampToValueAtTime(1, at + (attackMs + holdMs + releaseMs) / 1000);
   }
 
   // A quick fade rather than a cut, which would click.

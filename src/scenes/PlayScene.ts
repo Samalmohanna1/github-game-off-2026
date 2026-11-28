@@ -3,6 +3,7 @@ import { Music } from '@/audio/Music';
 import { stopMenuMusic } from '@/audio/standby';
 import { Synth } from '@/audio/Synth';
 import {
+  AUDIO,
   CLOSE_CALL_SLOWMO,
   COLORS,
   FAIL_SHAKE_INTENSITY,
@@ -264,6 +265,7 @@ export class PlayScene extends Phaser.Scene {
       this.wall.warn(event.dir);
       this.callout.show(event.dir);
       this.synth?.shiftWall(event.dir);
+      this.music?.duck(AUDIO.shiftWall.duck);
       this.laneTiles.setTarget({ lane: event.toLane, dir: event.dir });
       return;
     }

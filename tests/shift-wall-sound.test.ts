@@ -69,6 +69,13 @@ describe('the Shift Wall sound', () => {
     expect(peak).toBeLessThan(1);
   });
 
+  it('dips the music by the time it hits, and brings it back as the wall moves on', () => {
+    const { db, attackMs, holdMs, releaseMs } = AUDIO.shiftWall.duck;
+    expect(db).toBeGreaterThan(0);
+    expect(attackMs).toBeLessThanOrEqual(SHIFT_WALL_TELEGRAPH);
+    expect(attackMs + holdMs + releaseMs).toBeLessThanOrEqual(SHIFT_WALL_PAUSE);
+  });
+
   it('pans toward the side the hole moves to, without leaving the other ear silent', () => {
     expect(AUDIO.shiftWall.pan).toBeGreaterThan(0);
     expect(AUDIO.shiftWall.pan).toBeLessThan(1);

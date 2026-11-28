@@ -779,9 +779,14 @@ export const AUDIO = {
   // wall moves on (tests/shift-wall-sound.test.ts reads the file). The file
   // was cut to that timing, made mono, high-passed at 50 Hz, its riser lifted
   // 9 dB above 300 Hz so it carries over the music, and peaks at -1.2 dBTP,
-  // so gain can't go much higher. Pan is less than the chirps' 0.7, as the
-  // hit is low. (Rising chirps and a whoosh as the hole slid, until then.)
-  shiftWall: { gain: 0.9, pan: 0.5 },
+  // so gain can't go much higher. The hit was nearly all boom under 500 Hz,
+  // which the music's bass blurs ("muffled and unclear"), so it has an edge:
+  // its upper part saturated into harmonics at 0.8-3 kHz that fade over
+  // ~180 ms, and the boom 4 dB lower below 160 Hz. The music dips by
+  // duck.db while it plays: down by the hit (attackMs), back as the wall
+  // moves on. Pan is less than the chirps' 0.7, as the hit is low. (Rising
+  // chirps and a whoosh as the hole slid, until then.)
+  shiftWall: { gain: 0.9, pan: 0.5, duck: { db: 6, attackMs: 60, holdMs: 540, releaseMs: 400 } },
   // The wall hits the figure, at once: a thump on the chip bass voice under a
   // short smack of crunchy 8-bit noise (white noise held smackCrushHz times a
   // second). The thump stays above ~80 Hz so laptop speakers still play it.
