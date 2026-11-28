@@ -20,13 +20,13 @@ export interface MusicStyle {
 // A buffer of music, loaded or made once and shared.
 export type MusicLoader = (ctx: BaseAudioContext) => Promise<AudioBuffer | null>;
 
-// A moment's dip in the music, so a sound reads over it: down by `db` over
-// attackMs, held for holdMs, then back over releaseMs.
+// A moment out of the music, so a sound stands clear of it: down to `level`
+// (0 is silent) over outMs, held there for holdMs, then back over inMs.
 export interface Duck {
-  readonly db: number;
-  readonly attackMs: number;
+  readonly level: number;
+  readonly outMs: number;
   readonly holdMs: number;
-  readonly releaseMs: number;
+  readonly inMs: number;
 }
 
 // Music looping from the top, in one style: by default the track, as a run's
@@ -84,16 +84,16 @@ export class Music {
     });
   }
 
-  // Dips the music for a moment (a Shift Wall's sound, AUDIO.shiftWall.duck).
-  duck({ db, attackMs, holdMs, releaseMs }: Duck): void {
+  // Fades the music out for a moment and back in (a Shift Wall's sounds,
+  // AUDIO.shiftWall.music). It plays on meanwhile, so it comes back further on.
+  duck({ level, outMs, holdMs, inMs }: Duck): void {
     const gain = this.ducker.gain;
     const at = this.ctx.currentTime;
-    const low = 10 ** (-db / 20);
     gain.cancelScheduledValues(at);
     gain.setValueAtTime(gain.value, at);
-    gain.linearRampToValueAtTime(low, at + attackMs / 1000);
-    gain.setValueAtTime(low, at + (attackMs + holdMs) / 1000);
-    gain.linearRampToValueAtTime(1, at + (attackMs + holdMs + releaseMs) / 1000);
+    gain.linearRampToValueAtTime(level, at + outMs / 1000);
+    gain.setValueAtTime(level, at + (outMs + holdMs) / 1000);
+    gain.linearRampToValueAtTime(1, at + (outMs + holdMs + inMs) / 1000);
   }
 
   // A quick fade rather than a cut, which would click.

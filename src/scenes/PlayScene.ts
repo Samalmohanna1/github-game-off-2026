@@ -265,7 +265,7 @@ export class PlayScene extends Phaser.Scene {
       this.wall.warn(event.dir);
       this.callout.show(event.dir);
       this.synth?.shiftWall(event.dir);
-      this.music?.duck(AUDIO.shiftWall.duck);
+      this.music?.duck(AUDIO.shiftWall.music);
       this.laneTiles.setTarget({ lane: event.toLane, dir: event.dir });
       return;
     }
