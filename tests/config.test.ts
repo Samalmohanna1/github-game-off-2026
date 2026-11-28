@@ -149,7 +149,7 @@ describe('feel (M8)', () => {
 });
 
 describe('audio (M9)', () => {
-  const { master, music, gameOverMusic, standby, ready, tick, click, slip, fanfare, shiftAlert, whoosh, hit, whomp } = C.AUDIO;
+  const { master, music, gameOverMusic, standby, ready, tick, click, slip, fanfare, shiftWall, hit, whomp } = C.AUDIO;
 
   it('keeps every gain above silence and at most full scale', () => {
     // Above zero too: the envelopes ramp exponentially, which can't reach 0.
@@ -169,8 +169,7 @@ describe('audio (M9)', () => {
       click.gain,
       slip.gain,
       fanfare.gain,
-      shiftAlert.gain,
-      whoosh.gain,
+      shiftWall.gain,
       hit.gain,
       hit.smackGain,
       whomp.gain,
@@ -194,11 +193,6 @@ describe('audio (M9)', () => {
   it('finishes the PERFECT fanfare while the PERFECT label is still up', () => {
     const length = (fanfare.semitones.length - 1) * fanfare.noteMs + fanfare.lastMs;
     expect(length).toBeLessThanOrEqual(C.LABEL_HOLD_MS);
-  });
-
-  it('finishes the Shift Wall alert as the hole slides, and the whoosh while the wall holds', () => {
-    expect((shiftAlert.chirps - 1) * shiftAlert.gapMs + shiftAlert.chirpMs).toBeLessThanOrEqual(C.SHIFT_WALL_TELEGRAPH);
-    expect(C.SHIFT_WALL_TELEGRAPH + whoosh.ms).toBeLessThanOrEqual(C.SHIFT_WALL_PAUSE);
   });
 
   it('plays the whomp as separate notes, the last one long and sagging', () => {

@@ -684,10 +684,11 @@ export const BLOCK_LIMP = { ms: 450, tiltDeg: 14 } as const;
 // `ms` of real time.
 export const CLOSE_CALL_SLOWMO = { scale: 0.3, ms: 650 } as const;
 
-// Audio (PLAN.md §10, M9): every sound effect is synthesized with Web Audio,
-// and the music is the one sound file. Gains are 0-1 under `master`; Hz for
-// pitches, ms for times; pan runs -1 (left) to 1 (right). A sound's `wave` is
-// an oscillator type, or 'pulse' for a chiptune pulse wave of `pulseDuty`.
+// Audio (PLAN.md §10, M9): the sound effects are synthesized with Web Audio,
+// except the Shift Wall's, a recording; the music is the other sound file.
+// Gains are 0-1 under `master`; Hz for pitches, ms for times; pan runs -1
+// (left) to 1 (right). A sound's `wave` is an oscillator type, or 'pulse' for
+// a chiptune pulse wave of `pulseDuty`.
 export const AUDIO = {
   master: 0.5,
   // The music plays through each run and stops, fading over stopMs, as the
@@ -771,10 +772,16 @@ export const AUDIO = {
   // The count into the first wall: a short beep on each of 3, 2, 1 (G5) and a
   // longer, higher one (C6) as the wall appears, on the pulse wave.
   ready: { gain: 0.22, wave: 'pulse', hz: 783.99, ms: 120, goHz: 1046.5, goMs: 320 },
-  // Shift Wall warning: rising chirps from the side the hole is moving to,
-  // C5 to C6, then a whoosh that way as it slides.
-  shiftAlert: { gain: 0.28, fromHz: 523.25, toHz: 1046.5, chirps: 2, chirpMs: 90, gapMs: 120, pan: 0.7 },
-  whoosh: { gain: 0.22, fromHz: 400, toHz: 2400, ms: 220, pan: 0.7 },
+  // Shift Wall: the user's recording (src/assets/audio/shift-wall.wav), once
+  // per Shift Wall, from its warning, heard from the side the hole is moving
+  // to. A bright riser plays under the warning, then a low hit lands
+  // SHIFT_WALL_TELEGRAPH in, as the hole slides, and it's over before the
+  // wall moves on (tests/shift-wall-sound.test.ts reads the file). The file
+  // was cut to that timing, made mono, high-passed at 50 Hz, its riser lifted
+  // 9 dB above 300 Hz so it carries over the music, and peaks at -1.2 dBTP,
+  // so gain can't go much higher. Pan is less than the chirps' 0.7, as the
+  // hit is low. (Rising chirps and a whoosh as the hole slid, until then.)
+  shiftWall: { gain: 0.9, pan: 0.5 },
   // The wall hits the figure, at once: a thump on the chip bass voice under a
   // short smack of crunchy 8-bit noise (white noise held smackCrushHz times a
   // second). The thump stays above ~80 Hz so laptop speakers still play it.

@@ -1,18 +1,10 @@
 import musicUrl from '@/assets/audio/Three Red Hearts - Pixel War 2.ogg';
+import { audioFile } from '@/audio/audio-file';
 import { AUDIO } from '@/config';
 
-let track: Promise<AudioBuffer | null> | null = null;
-
-// Fetches and decodes the track once, in the background: Boot starts it, so
-// the first run rarely waits for it. Null when the browser can't fetch or
-// decode it, and the game then plays without music.
-export function loadMusic(ctx: BaseAudioContext): Promise<AudioBuffer | null> {
-  track ??= fetch(musicUrl)
-    .then((response) => response.arrayBuffer())
-    .then((data) => ctx.decodeAudioData(data))
-    .catch(() => null);
-  return track;
-}
+// The track, fetched and decoded once in the background: Boot starts it, so
+// the first run rarely waits for it. Without it the game plays on silently.
+export const loadMusic = audioFile(musicUrl);
 
 // How the track is played: its gain under AUDIO.master, and optionally slower
 // (a playback rate, which lowers it too), muffled (a lowpass), with an echo

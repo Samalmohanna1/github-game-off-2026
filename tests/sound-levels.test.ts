@@ -44,7 +44,8 @@ describe('the held-letter click (M9)', () => {
 
 // The music plays under every wall, so every pitched effect heard over it
 // keeps to its key, and so does the fail's whomp, sag and all, which closes
-// the run on it. (The slip, the whoosh and the hit's thump are glides.)
+// the run on it. (The slip and the hit's thump are glides, and the Shift
+// Wall's sound is a recording.)
 describe('the effects heard over the music', () => {
   it('play notes of its key', () => {
     const whomp = whompHz();
@@ -54,8 +55,6 @@ describe('the effects heard over the music', () => {
       AUDIO.tick.tockHz,
       ...Array.from({ length: MAX_LETTERS }, (_, i) => clickHz(i + 1)),
       ...fanfareHz(),
-      AUDIO.shiftAlert.fromHz,
-      AUDIO.shiftAlert.toHz,
       AUDIO.ready.hz,
       AUDIO.ready.goHz,
       ...whomp,
