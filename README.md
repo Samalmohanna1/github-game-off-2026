@@ -98,9 +98,11 @@ first walls take 10 s to reach you; they speed up as you go, and from wall
 
 ### Sound and comfort
 
-- Synthesized sound effects, tuned to the key of the music, and a recorded
-  hit for each Shift Wall, heard from the side the hole moves to. The sound
-  switch in the title's top-right corner mutes everything.
+- Synthesized sound effects, tuned to the key of the music. A Shift Wall
+  can be heard as well as seen: the music fades out for an alert, a recorded
+  hit as the hole moves and a cue to line up again, all from the side the
+  hole moves to. The sound switch in the title's top-right corner mutes
+  everything.
 - Motion effects (screen shakes, the jolt as a hole shifts, the buttons'
   pulse) are skipped if your system asks for reduced motion.
 - Text meets WCAG AAA contrast, and a warning shows while Caps Lock is on.
@@ -109,8 +111,8 @@ first walls take 10 s to reach you; they speed up as you go, and from wall
 
 [Phaser 4](https://phaser.io), TypeScript, Vite and Vitest. Everything on
 screen is drawn in code, and the sound effects are synthesized with the Web
-Audio API, except the Shift Wall's, a recording. The fonts are Anton and IBM
-Plex Mono (SIL Open Font License), bundled from `@fontsource`.
+Audio API, except the Shift Wall's hit, a recording. The fonts are Anton
+and IBM Plex Mono (SIL Open Font License), bundled from `@fontsource`.
 
 See [PLAN.md](./PLAN.md) for the full design and milestones, and
 [AGENTS.md](./AGENTS.md) for the working rules.
