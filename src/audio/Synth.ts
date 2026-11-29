@@ -4,8 +4,9 @@ import { AUDIO } from '@/config';
 import { clickHz, fanfareHz, noteHz, whompHz } from '@/logic/sound-levels';
 
 // The Shift Wall's spoken "SHIFT WALL", the user's recording: Boot starts
-// loading it, so it's ready by the first Shift Wall.
-export const loadShiftWallSound = audioFile(shiftWallUrl);
+// loading it, so it's ready by the first Shift Wall. A WAV, which every
+// browser decodes.
+export const loadShiftWallSound = audioFile([{ url: shiftWallUrl, type: 'audio/wav' }]);
 
 const SILENT = 0.0001; // exponential ramps can't reach 0
 const STOP_MARGIN = 0.05; // s a source runs past its envelope, so it never clicks off

@@ -717,8 +717,10 @@ export const AUDIO = {
   // The music plays through each run and stops, fading over stopMs, as the
   // wall hits. The track is mastered loud (about -9 LUFS, peaking at full
   // scale), so it sits well under the effects: 0.3 under master is about
-  // -25 LUFS, peaking near the key click.
-  music: { gain: 0.3, stopMs: 100 },
+  // -25 LUFS, peaking near the key click. loopSeconds is the track's loop,
+  // exactly (its frames at 44.1 kHz), to which its MP3 is cut, since an MP3
+  // decode can carry padding at both ends.
+  music: { gain: 0.3, stopMs: 100, loopSeconds: 2351987 / 44100 },
   // Game over: the same track "after the show", slowed (rate, which lowers
   // it about 4 semitones), muffled (a lowpass at cutoffHz), with an echo
   // (each repeat echo.ms after the last, at echo.feedback of its level). It
