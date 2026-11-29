@@ -1,8 +1,15 @@
+import shiftWallUrl from '@/assets/audio/shift-wall.wav';
+import { audioFile } from '@/audio/audio-file';
 import { AUDIO } from '@/config';
 import { clickHz, fanfareHz, noteHz, whompHz } from '@/logic/sound-levels';
 
+// The Shift Wall's spoken "SHIFT WALL", the user's recording: Boot starts
+// loading it, so it's ready by the first Shift Wall.
+export const loadShiftWallSound = audioFile(shiftWallUrl);
+
 const SILENT = 0.0001; // exponential ramps can't reach 0
 const STOP_MARGIN = 0.05; // s a source runs past its envelope, so it never clicks off
+const BEEP_RELEASE_MS = 8; // an alert beep's fall: quick, so it switches off like an alarm's
 const PULSE_HARMONICS = 32; // the browser band-limits the wave; more adds nothing audible
 const sec = (ms: number) => ms / 1000;
 
@@ -27,17 +34,18 @@ function pulseWave(ctx: BaseAudioContext, duty: number): PeriodicWave {
   return ctx.createPeriodicWave(real, imag);
 }
 
-// Every sound effect, synthesized with Web Audio (PLAN.md §10, M9); the music
-// is the one sound file (Music.ts). Sounds are skipped unless the context is
-// running, so nothing queues up before the browser unlocks audio on the first
-// click, or plays while the window is blurred. Plain Web Audio, no Phaser:
-// the scene hands in Phaser's context and master node, so Phaser's mute and
-// volume still apply.
+// Every sound effect (PLAN.md §10, M9): synthesized with Web Audio, except
+// the Shift Wall's spoken "SHIFT WALL", a recording; the music is in
+// Music.ts. Sounds are skipped unless the context is running, so nothing
+// queues up before the browser unlocks audio on the first click, or plays
+// while the window is blurred. Plain Web Audio, no Phaser: the scene hands
+// in Phaser's context and master node, so Phaser's mute and volume still
+// apply.
 export class Synth {
   private readonly out: GainNode;
-  private readonly noise: AudioBuffer;
   private readonly crunch: AudioBuffer;
   private readonly pulse: PeriodicWave;
+  private shiftWallSound: AudioBuffer | null = null;
 
   constructor(
     private readonly ctx: BaseAudioContext,
@@ -46,9 +54,11 @@ export class Synth {
     this.out = ctx.createGain();
     this.out.gain.value = AUDIO.master;
     this.out.connect(destination);
-    this.noise = noiseBuffer(ctx, 1);
     this.crunch = noiseBuffer(ctx, 1, AUDIO.hit.smackCrushHz);
     this.pulse = pulseWave(ctx, AUDIO.pulseDuty);
+    void loadShiftWallSound(ctx).then((buffer) => {
+      this.shiftWallSound = buffer;
+    });
   }
 
   private get running(): boolean {
@@ -107,29 +117,30 @@ export class Synth {
     this.tone(wave, pitch, at, length).connect(this.filter('lowpass', pitch * 6)).connect(this.envelope(gain, 3, length, at));
   }
 
-  // Shift Wall warning: rising chirps, heard from the side the hole is going.
-  shiftAlert(dir: -1 | 1): void {
+  // A Shift Wall, from its warning (AUDIO.shiftWall), each part heard from the
+  // side the hole is going: alert beeps, then the voice saying "SHIFT WALL",
+  // its "i" as the hole slides (skipped if the file hasn't loaded).
+  shiftWall(dir: -1 | 1): void {
     if (!this.running) return;
-    const { gain, fromHz, toHz, chirps, chirpMs, gapMs, pan } = AUDIO.shiftAlert;
+    const { before, sound } = AUDIO.shiftWall;
     const start = this.ctx.currentTime;
-    const side = this.panner(dir * pan);
-    for (let i = 0; i < chirps; i++) {
-      const at = start + sec(i * gapMs);
-      const chirp = this.tone('square', fromHz, at, chirpMs);
-      chirp.frequency.exponentialRampToValueAtTime(toHz, at + sec(chirpMs));
-      chirp.connect(this.filter('lowpass', toHz * 3)).connect(this.envelope(gain, 5, chirpMs, at, side));
-    }
-  }
 
-  // The hole slides: a rising whoosh the same way.
-  whoosh(dir: -1 | 1): void {
-    if (!this.running) return;
-    const { gain, fromHz, toHz, ms, pan } = AUDIO.whoosh;
-    const at = this.ctx.currentTime;
-    const band = this.filter('bandpass', fromHz, 1.2);
-    band.frequency.setValueAtTime(fromHz, at);
-    band.frequency.exponentialRampToValueAtTime(toHz, at + sec(ms));
-    this.noiseBurst(this.noise, at, ms).connect(band).connect(this.envelope(gain, ms / 2, ms, at, this.panner(dir * pan)));
+    const beepSide = this.panner(dir * before.pan);
+    for (let i = 0; i < before.beeps; i++) {
+      const at = start + sec(i * before.gapMs);
+      this.tone('square', before.hz, at, before.beepMs)
+        .connect(this.filter('lowpass', before.hz * 5))
+        .connect(this.heldEnvelope(before.gain, 2, before.beepMs - BEEP_RELEASE_MS, before.beepMs, at, beepSide));
+    }
+
+    if (this.shiftWallSound !== null) {
+      const source = this.ctx.createBufferSource();
+      source.buffer = this.shiftWallSound;
+      const level = this.ctx.createGain();
+      level.gain.value = sound.gain;
+      source.connect(level).connect(this.panner(dir * sound.pan));
+      source.start(start + sec(sound.atMs));
+    }
   }
 
   // The wall hits the figure: a low chip thump under a crunchy 8-bit smack,
@@ -177,23 +188,30 @@ export class Synth {
   }
 
   // Silence up to `peak` over attackMs, then back to silence by endMs.
-  private envelope(peak: number, attackMs: number, endMs: number, at: number, to: AudioNode = this.out): GainNode {
+  private envelope(peak: number, attackMs: number, endMs: number, at: number): GainNode {
     const gain = this.ctx.createGain();
     gain.gain.setValueAtTime(SILENT, at);
     gain.gain.exponentialRampToValueAtTime(peak, at + sec(attackMs));
     gain.gain.exponentialRampToValueAtTime(SILENT, at + sec(endMs));
-    gain.connect(to);
+    gain.connect(this.out);
     return gain;
   }
 
   // Like envelope(), but sustains `peak` until holdMs before fading.
-  private heldEnvelope(peak: number, attackMs: number, holdMs: number, endMs: number, at: number): GainNode {
+  private heldEnvelope(
+    peak: number,
+    attackMs: number,
+    holdMs: number,
+    endMs: number,
+    at: number,
+    to: AudioNode = this.out,
+  ): GainNode {
     const gain = this.ctx.createGain();
     gain.gain.setValueAtTime(SILENT, at);
     gain.gain.exponentialRampToValueAtTime(peak, at + sec(attackMs));
     gain.gain.setValueAtTime(peak, at + sec(holdMs));
     gain.gain.exponentialRampToValueAtTime(SILENT, at + sec(endMs));
-    gain.connect(this.out);
+    gain.connect(to);
     return gain;
   }
 

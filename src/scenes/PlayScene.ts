@@ -3,6 +3,7 @@ import { Music } from '@/audio/Music';
 import { stopMenuMusic } from '@/audio/standby';
 import { Synth } from '@/audio/Synth';
 import {
+  AUDIO,
   CLOSE_CALL_SLOWMO,
   COLORS,
   FAIL_SHAKE_INTENSITY,
@@ -263,14 +264,14 @@ export class PlayScene extends Phaser.Scene {
     if (event.type === 'warn') {
       this.wall.warn(event.dir);
       this.callout.show(event.dir);
-      this.synth?.shiftAlert(event.dir);
+      this.synth?.shiftWall(event.dir);
+      this.music?.duck(AUDIO.shiftWall.music);
       this.laneTiles.setTarget({ lane: event.toLane, dir: event.dir });
       return;
     }
     const dir = event.toLane > this.holeLane ? 1 : -1;
     this.holeLane = event.toLane;
     this.wall.slideHoleTo(event.toLane);
-    this.synth?.whoosh(dir);
     if (!prefersReducedMotion()) {
       // Scrolling the camera against dir moves the scene toward it.
       this.tweens.add({

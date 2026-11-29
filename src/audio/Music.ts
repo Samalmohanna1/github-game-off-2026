@@ -1,18 +1,10 @@
 import musicUrl from '@/assets/audio/Three Red Hearts - Pixel War 2.ogg';
+import { audioFile } from '@/audio/audio-file';
 import { AUDIO } from '@/config';
 
-let track: Promise<AudioBuffer | null> | null = null;
-
-// Fetches and decodes the track once, in the background: Boot starts it, so
-// the first run rarely waits for it. Null when the browser can't fetch or
-// decode it, and the game then plays without music.
-export function loadMusic(ctx: BaseAudioContext): Promise<AudioBuffer | null> {
-  track ??= fetch(musicUrl)
-    .then((response) => response.arrayBuffer())
-    .then((data) => ctx.decodeAudioData(data))
-    .catch(() => null);
-  return track;
-}
+// The track, fetched and decoded once in the background: Boot starts it, so
+// the first run rarely waits for it. Without it the game plays on silently.
+export const loadMusic = audioFile(musicUrl);
 
 // How the track is played: its gain under AUDIO.master, and optionally slower
 // (a playback rate, which lowers it too), muffled (a lowpass), with an echo
@@ -28,6 +20,16 @@ export interface MusicStyle {
 // A buffer of music, loaded or made once and shared.
 export type MusicLoader = (ctx: BaseAudioContext) => Promise<AudioBuffer | null>;
 
+// A moment of quieter music, so a sound stands clear of it: down to `level`
+// (of its usual gain; 0 would be silent) over downMs, held there for holdMs,
+// then back up over upMs.
+export interface Duck {
+  readonly level: number;
+  readonly downMs: number;
+  readonly holdMs: number;
+  readonly upMs: number;
+}
+
 // Music looping from the top, in one style: by default the track, as a run's
 // music (AUDIO.music), stopped when the player loses, or as the game over's
 // (AUDIO.gameOverMusic); or the menus' Standby (src/audio/standby.ts),
@@ -36,6 +38,7 @@ export type MusicLoader = (ctx: BaseAudioContext) => Promise<AudioBuffer | null>
 // loop is gapless, and the track and Standby are both cut to loop.
 export class Music {
   private readonly out: GainNode;
+  private readonly ducker: GainNode; // before `out`, so a dip never fights its fades
   private source: AudioBufferSourceNode | null = null;
   private stopped = false;
 
@@ -47,6 +50,8 @@ export class Music {
   ) {
     this.out = ctx.createGain();
     this.out.connect(destination);
+    this.ducker = ctx.createGain();
+    this.ducker.connect(this.out);
   }
 
   // Plays as soon as the music is ready, unless stopped by then.
@@ -71,13 +76,25 @@ export class Music {
         tail = tail.connect(lowpass);
       }
       if (echo !== undefined) tail = tail.connect(this.echo(echo.ms, echo.feedback));
-      tail.connect(this.out);
+      tail.connect(this.ducker);
       // The echo keeps its loop running, so let go of the whole graph once
       // the fade-out is over.
       source.onended = () => this.out.disconnect();
       source.start();
       this.source = source;
     });
+  }
+
+  // Turns the music down for a moment and back up (a Shift Wall's sounds,
+  // AUDIO.shiftWall.music). It keeps playing throughout.
+  duck({ level, downMs, holdMs, upMs }: Duck): void {
+    const gain = this.ducker.gain;
+    const at = this.ctx.currentTime;
+    gain.cancelScheduledValues(at);
+    gain.setValueAtTime(gain.value, at);
+    gain.linearRampToValueAtTime(level, at + downMs / 1000);
+    gain.setValueAtTime(level, at + (downMs + holdMs) / 1000);
+    gain.linearRampToValueAtTime(1, at + (downMs + holdMs + upMs) / 1000);
   }
 
   // A quick fade rather than a cut, which would click.
