@@ -9,7 +9,9 @@ theme is **SHIFT**. You hold **Shift** for capital letters, your figure
 **shape-shifts** into a new pose for every wall, and on **Shift Walls** the
 hole slides while the wall is on its way.
 
-## 🎮 How to Play
+![The title screen: SHAPE over a lime SHIFT on a dark card, a PLAY button, and the sound switch in the corner](docs/screenshots/title.png)
+
+## How to Play
 
 - **Space** steps your figure one lane toward the hole. Letters only appear
   once you're lined up under it.
@@ -19,12 +21,23 @@ hole slides while the wall is on its way.
   mark), and lowercase letters need it up.
 - **Fit through:** lined up with every letter held, your pose locks and the
   wall passes around you. The next wall is already coming.
-- **Space** or **Enter** presses a screen's button, **Enter** skips the
-  tutorial, and the **arrow keys** move between Play and the sound switch on
-  the title.
+- **Space** or **Enter** presses a screen's button, and the **arrow keys**
+  move between Play and the sound switch on the title.
 - Played entirely on the keyboard, so you'll need a physical one.
 
-## ⚠️ Watch Out For
+![Mid-wall on wall 13: the figure lined up under the hole, two letters held in faded green, k waiting in the bar's center and p next](docs/screenshots/play.png)
+
+## The Tutorial
+
+- **Learn on a real wall:** pressing Play starts one guided practice wall,
+  a step at a time: line up, hold every letter, then see how you scored.
+- **No rush:** the wall waits until you hold your first letter. Then READY?
+  3, 2, 1 and your run begins.
+- **Enter** skips it.
+
+![The tutorial's second step, HOLD ON, on a card above the bar, over a dark green veil, with c held, w waiting and q next](docs/screenshots/tutorial.png)
+
+## Watch Out For
 
 - **Slips:** let go of a held letter and that part of your figure goes limp.
   The letter goes to the back of the line, and you press it again when it
@@ -36,7 +49,7 @@ hole slides while the wall is on its way.
 - **Losing focus:** click away and the game pauses. Every held letter counts
   as let go, so you hold them again when you come back.
 
-## ↔️ Shift Walls
+## Shift Walls
 
 - From wall 4, some walls stop behind a **SHIFT** callout while the hole
   slides one lane, and the new lane is marked on the floor.
@@ -46,7 +59,9 @@ hole slides while the wall is on its way.
 - Tap **Space** to line up again **while keeping your letters held**. New
   letters wait until you're back under the hole.
 
-## 🎯 Scoring
+![A Shift Wall: the SHIFT callout with an arrow pointing right over the wall, and the new lane marked with chevrons on the floor](docs/screenshots/shift-wall.png)
+
+## Scoring
 
 - **PERFECT:** lock your pose in the first half of the wall's approach for
   100 + 150 points.
@@ -55,7 +70,9 @@ hole slides while the wall is on its way.
 - **Streaks:** PERFECTs in a row multiply a wall's points, ×1.5 for the
   second, ×2 for the third, up to ×3. Any other result resets the streak.
 
-## 📈 Getting Harder
+![PERFECT, +625 at ×2.5, as the figure's cells light up lime where the hole was](docs/screenshots/perfect.png)
+
+## Getting Harder
 
 - Each stretch of walls adds one new demand: Shift Walls from wall 4, four
   letters from wall 6, letters spread further across the keyboard from wall
@@ -64,10 +81,8 @@ hole slides while the wall is on its way.
 - The first walls take 10 seconds to reach you. They speed up as you go,
   down to 3.5 seconds.
 
-## ♿ Comfort
+## Comfort
 
-- **Interactive tutorial:** your first wall is guided practice, one step at
-  a time, and the wall waits until you hold your first letter.
 - **Sound switch:** the switch in the title's top-right corner mutes
   everything.
 - **Reduced motion:** screen shakes, the jolt as a hole shifts and the
@@ -75,22 +90,10 @@ hole slides while the wall is on its way.
 - **High contrast:** all text meets WCAG AAA contrast, and a warning shows
   while Caps Lock is on.
 
-## 🙌 Credits
+## Credits
 
 - **Idea and art direction:** SleepySam
 - **Code:** written with AI
-- 🎵 **Music:** "Pixel War 2" from *Three Red Hearts* by
+- **Music:** "Pixel War 2" from *Three Red Hearts* by
   [Abstraction](https://abstractionmusic.com/)
 - **Fonts:** Anton and IBM Plex Mono, under the SIL Open Font License
-
-## 📸 Screenshots
-
-![The title screen: SHAPE over a lime SHIFT on a dark card, a PLAY button, and the sound switch in the corner](docs/screenshots/title.png)
-
-![The tutorial's second step, HOLD ON, on a card above the bar, over a dark green veil, with c held, w waiting and q next](docs/screenshots/tutorial.png)
-
-![Mid-wall on wall 13: the figure lined up under the hole, two letters held in faded green, k waiting in the bar's center and p next](docs/screenshots/play.png)
-
-![A Shift Wall: the SHIFT callout with an arrow pointing right over the wall, and the new lane marked with chevrons on the floor](docs/screenshots/shift-wall.png)
-
-![PERFECT, +625 at ×2.5, as the figure's cells light up lime where the hole was](docs/screenshots/perfect.png)
