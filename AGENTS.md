@@ -65,10 +65,16 @@ its scale places it at any depth.
   section it touches before starting it. Design changes need the user's
   approval first.
 - **[README.md](./README.md)**: the game's page for players and the jam:
-  what it is, that it is a GitHub Game Off 2026 submission, how to play, the
-  controls and scoring, with screenshots from `docs/screenshots/`, and the
-  credits. Nothing for developers: setup, commands, the dev URL options and
-  the itch.io upload are in this file (Development, Deploy).
+  what it is, that it is a GitHub Game Off 2026 submission, how to play,
+  Shift Walls, scoring, comfort, and the credits, then the screenshots from
+  `docs/screenshots/`. It doubles as the itch.io page's description, in the
+  style of the user's earlier jam page (https://sleepy-sam.itch.io/that-dangerous-bug):
+  a one-line pitch, then sections under emoji headings made only of bullets
+  that lead with a bold keyword, no tables, and the screenshots last, so
+  everything above them pastes into itch.io as it is and the images go to
+  its gallery. Keep that shape. Nothing for developers: setup, commands, the
+  dev URL options and the itch.io upload are in this file (Development,
+  Deploy).
 - **[CLAUDE.md](./CLAUDE.md)**: a pointer to this file for Claude Code, which
   loads CLAUDE.md automatically. Don't put rules in it.
 
@@ -152,7 +158,7 @@ vite.config.ts             # base './', @/ alias, Vitest config
 AGENTS.md                  # this file
 CLAUDE.md                  # pointer to AGENTS.md for Claude Code
 PLAN.md                    # game design + milestones
-README.md                  # the game for players: the Game Off entry, how to play, screenshots, credits
+README.md                  # the game for players, also the itch.io description: the Game Off entry, how to play, credits, screenshots last
 docs/
   screenshots/             # README screenshots, 1280×720 PNGs from the real game (title, tutorial, play, Shift Wall, PERFECT)
 src/
