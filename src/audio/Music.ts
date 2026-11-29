@@ -1,13 +1,22 @@
-import musicUrl from '@/assets/audio/pixel-war-2.ogg';
+import mp3Url from '@/assets/audio/pixel-war-2.mp3';
+import oggUrl from '@/assets/audio/pixel-war-2.ogg';
 import { audioFile } from '@/audio/audio-file';
 import { AUDIO } from '@/config';
 
 // The track, "Pixel War 2" from Abstraction's Three Red Hearts, as Ogg
 // Vorbis at about 112 kbps (q4; it came at 256 kbps, twice the size, which
-// it doesn't need mixed under the effects), cut to loop. Fetched and decoded
+// it doesn't need mixed under the effects), cut to loop, with a 128 kbps
+// MP3 of the original for browsers that can't decode Ogg (Safari), cut to
+// the same loop (AUDIO.music.loopSeconds) once decoded. Fetched and decoded
 // once in the background: Boot starts it, and the count into a run waits for
 // it. Without it the game plays on silently.
-export const loadMusic = audioFile(musicUrl);
+export const loadMusic = audioFile(
+  [
+    { url: oggUrl, type: 'audio/ogg; codecs="vorbis"' },
+    { url: mp3Url, type: 'audio/mpeg' },
+  ],
+  { loopSeconds: AUDIO.music.loopSeconds },
+);
 
 // How the track is played: its gain under AUDIO.master, and optionally slower
 // (a playback rate, which lowers it too), muffled (a lowpass), with an echo

@@ -67,12 +67,15 @@ its scale places it at any depth.
 - **[README.md](./README.md)**: the game's page for players and the jam:
   what it is, that it is a GitHub Game Off 2026 submission, how to play,
   the tutorial, Shift Walls, scoring, comfort and the credits, each
-  screenshot from `docs/screenshots/` beside the section it shows. It
-  doubles as the itch.io page's description, after the user's earlier jam
-  page (https://sleepy-sam.itch.io/that-dangerous-bug): a short pitch, then
-  plain headings over bullets that lead with a bold keyword, and no tables,
-  so it pastes into itch.io as it is. No emoji (the user's ask), and the
-  screenshots stay in the flow, not gathered at the end. Keep that shape.
+  screenshot from `docs/screenshots/` beside the section it shows, after
+  the user's earlier jam page (https://sleepy-sam.itch.io/that-dangerous-bug):
+  a short pitch, then plain headings over bullets that lead with a bold
+  keyword, and no tables. No emoji (the user's ask), and the screenshots
+  stay in the flow, not gathered at the end. Keep that shape. itch.io
+  doesn't render Markdown, so its page's description is a shorter HTML
+  version, `docs/promo/itch-description.html`: the gameplay GIF at the top,
+  how to play, and the credits. Keep the two in step
+  (`tests/page-meta.test.ts` checks they carry the same credits).
   Nothing for developers: setup, commands, the dev URL options and the
   itch.io upload are in this file (Development, Deploy).
 - **[CLAUDE.md](./CLAUDE.md)**: a pointer to this file for Claude Code, which
@@ -147,7 +150,7 @@ README's Credits.
 ### Project layout
 
 ```text
-index.html                 # host page; #game is the Phaser parent
+index.html                 # host page (#game is the Phaser parent), with the search and link-preview tags
 public/                    # copied as-is to the root of dist/
   favicon.svg              # tab icon: the wall panel (lime frame) with a jumping figure's hole, on a 16 px grid
   favicon.ico              # the same icon as 16/32/48 PNGs, for browsers without SVG icons
@@ -158,17 +161,18 @@ vite.config.ts             # base './', @/ alias, Vitest config
 AGENTS.md                  # this file
 CLAUDE.md                  # pointer to AGENTS.md for Claude Code
 PLAN.md                    # game design + milestones
-README.md                  # the game for players, also the itch.io description: the Game Off entry, how to play, screenshots, credits
+README.md                  # the game for players: the Game Off entry, how to play, screenshots, credits
 docs/
   screenshots/             # README screenshots, 1280×720 PNGs from the real game (title, tutorial, play, Shift Wall, PERFECT)
+  promo/                   # the itch.io page: its HTML description, a gameplay GIF and video, its art and the link previews' image, from the game itself (see Deploy)
 src/
   main.ts                  # Phaser game config + scene list
   config.ts                # every tunable number (PLAN.md §8), palette and fonts
   assets/
-    audio/                 # the music (pixel-war-2.ogg, "Pixel War 2" by Abstraction, Ogg Vorbis at ~112 kbps) and the Shift Wall's spoken "SHIFT WALL" (shift-wall.wav, the user's recording, cut to the wall's timing), the game's two sound files
+    audio/                 # the music (pixel-war-2.ogg, "Pixel War 2" by Abstraction, Ogg Vorbis at ~112 kbps, and pixel-war-2.mp3 at 128 kbps for browsers without Ogg) and the Shift Wall's spoken "SHIFT WALL" (shift-wall.wav, the user's recording, cut to the wall's timing), the game's two sound files
     sleepysam.png          # Sleepy Sam, for the splash (the game's one image)
   audio/
-    audio-file.ts          # audioFile(): a loader that fetches and decodes a bundled sound file once
+    audio-file.ts          # audioFile(): a loader that fetches and decodes a bundled sound once, from the first of its files the browser plays, cut to its loop if it has one
     Synth.ts               # Web Audio sound effects: tick, click, slip, fanfare, hit, whomp, synthesized; the Shift Wall's beeps and spoken "SHIFT WALL" (loadShiftWallSound())
     Music.ts               # loadMusic(): the track, fetched and decoded once; Music: a buffer looping in a style (the track as a run's music, stopped when the player loses, or the game over's, slowed, muffled, echoing; or Standby), with duck() to turn it down behind the Shift Wall's sounds and back up
     standby.ts             # loadStandby(): the menus' Standby, rendered once offline into a seamless loop; startMenuMusic() / stopMenuMusic()
@@ -202,6 +206,7 @@ src/
     shift-wall.ts          # Shift Wall trigger, warning timer, slide target, wall hold
     countdown.ts           # countdown tick timing: silent until CLOSE CALL range, then speeding up
     sound-levels.ts        # MIDI and scale pitches; click, fanfare and whomp pitches
+    audio-sources.ts       # a sound's files in the order to try them; an MP3's padding (its LAME tag); where a loop lies in a decode
     standby-schedule.ts    # when each of Standby's notes plays: swells melting chord to chord, bells, loops
     wall-gen.ts            # blocks + alt poses per wall, hole grid
     tumble.ts              # the fail's fall: the figure topples, its blocks come apart and bounce to rest
@@ -246,7 +251,9 @@ src/
     ui.ts                  # Phaser's Web Audio context, reduced motion, number formatting, window key events
 tests/
   approach.test.ts         # t advance, wrong-key jump, ease-in, wall scale
+  audio-sources.test.ts    # both music files hold the same loop (from their headers); an MP3 decode cut to it; file order
   config.test.ts           # config invariants + text and graphics contrast (also over the tutorial's veil)
+  page-meta.test.ts        # index.html's search and preview tags agree, and point at a repo image of their size; the page art's sizes
   convex.test.ts           # chamfered rects: plain, and cut only where asked; key cap rects grown evenly
   fall.test.ts             # falling cycles wrap and start by phase; the fade is 0 at both ends, full between
   dev-options.test.ts      # ?wall / ?shiftwall parsing and fallbacks
@@ -610,14 +617,54 @@ playtest covers.
      1280×720.
 
   Try the build first with `npm run preview`.
+- **The itch.io page:** its description is
+  `docs/promo/itch-description.html`, pasted into the description's HTML
+  editor (itch.io doesn't render Markdown): a shorter README with the
+  gameplay GIF at the top, its `src` the GIF on GitHub's `main` (or upload
+  it to itch.io and swap the link in).
+  - `gameplay.gif` (800×450, 15 fps, 7.4 s, 2.5 MB) and `gameplay.mp4`
+    (1280×720, 30 fps, silent): a run from wall 3 (`?wall=3`), a PERFECT,
+    then the first Shift Wall, callout, slide and all, and another. Recorded
+    in headless Edge frame by frame: the page's clock is faked and Phaser's
+    loop stepped by hand (`game.loop.sleep()`, then `loop.step()`, with
+    `Date.now` overridden too, since the tweens read it), so every frame is
+    evenly timed, while an in-page player sends key events at human-ish
+    pauses.
+
+  Its art is in `docs/promo/`, rendered in headless Edge from the game's own
+  `TitleLockup` and `GridVoid` in a scene added at runtime (nothing in the
+  game draws it), then cut to size:
+  - `cover.png` (630×500): the cover, the logo on the grid stage.
+  - `banner.png` (960×340, transparent) to sit on the page's background,
+    or `banner-stage.png` (960×300) on its own stage.
+  - `logo.png` (transparent, with its bloom): the lockup alone, made by
+    rendering it over black and over white and solving for each pixel's
+    alpha.
+  - `grid-tile.png` (52 px, the back wall's cell, `tests/page-meta.test.ts`
+    checks it): one cell of the back wall's grid as halfway up the wall, to
+    tile as the page's background (`grid-tile-bright.png`: as at the seam).
+  - `og-image.png` (1200×630): the link previews' image, the logo over
+    "A KEYBOARD TAKE ON HUMAN TETRIS" and "GITHUB GAME OFF 2026".
+  - `social-preview.png` (1280×640): the same, for the repo's social
+    preview, set by hand in GitHub's settings.
+
+  Theme the page in the palette: background `#0b1510` (voidInk) with the
+  grid tile, text `#efdfca` (cream), links and buttons `#b4ec4a` (lime).
+  `index.html` carries a description and Open Graph and Twitter tags; their
+  image is `og-image.png` on GitHub (`raw.githubusercontent.com`, `main`),
+  since a preview needs an absolute URL and the game's own depends on its
+  host. On itch.io the page's own fields (short description, cover, tags)
+  make its search and preview tags. Disclose the AI-written code in its AI
+  field.
 - **Source:** `origin` is https://github.com/Samalmohanna1/github-game-off-2026,
   the public repo for the Game Off entry.
 - No CI and no automatic deploys. Uploads are manual.
 - The build is fully static. Keep `base: './'` so asset paths stay relative.
   `dist/` must be served over HTTP; browsers block its module script on
   `file://`.
-- Week 2 adds a fullscreen button and a check in Chrome, Firefox and Safari
-  before shipping (PLAN.md §10).
+- Fullscreen comes from the itch.io embed's Fullscreen button option. The
+  build still needs a check in Chrome, Firefox and Safari before shipping
+  (PLAN.md §10).
 
 ---
 
@@ -905,6 +952,13 @@ Work through **PLAN.md §10** one milestone at a time.
   `src/assets/audio/pixel-war-2.ogg`, in C minor at 90 BPM, cut to loop. It
   came as 256 kbps Ogg Vorbis; it ships re-encoded at q4 (about 112 kbps),
   half the download, the same length to the sample so the loop still holds.
+  Safari may not decode Ogg in Web Audio, so `pixel-war-2.mp3`, a 128 kbps
+  MP3 of the original, is the fallback: the loader tries first the files the
+  browser says it can play (`orderSources()`), and cuts the decode to
+  `AUDIO.music.loopSeconds`. An MP3 decode can keep the encoder's padding at
+  both ends; how much sits after the audio is read from the file's LAME tag
+  (`mp3Tail()`), so the loop is cut from the right sample (`loopWindow()`)
+  and stays seamless.
   Boot starts `loadMusic()` (`src/audio/Music.ts`), which fetches and
   decodes it once in the background, and the ready count holds on READY?
   until it has (for at most `READY_COUNT.trackWaitMs`). Each run's `Music` plays it from the top as a gapless Web
