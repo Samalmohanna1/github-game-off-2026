@@ -341,8 +341,11 @@ export const TUTORIAL = {
 // After the tutorial: READY? for readyMs, then 3, 2, 1, stepMs each, then the
 // first wall comes and the music starts with it. One step is a beat of the
 // track's 90 BPM, so the track comes in on the beat. The count sits on a
-// badge (BADGE) centered on y, where the first wall will appear. ms and px.
-export const READY_COUNT = { readyMs: 1333, stepMs: 667, y: 214 } as const;
+// badge (BADGE) centered on y, where the first wall will appear. READY?
+// holds until the track has loaded, which it almost always has by then, but
+// at most trackWaitMs, so a stalled download never keeps a run from
+// starting (the track then comes in when it can). ms and px.
+export const READY_COUNT = { readyMs: 1333, stepMs: 667, y: 214, trackWaitMs: 5000 } as const;
 // Labeled key caps (keycap.ts): height px tall, padX each side of their
 // label.
 export const KEY_CAP = { height: 50, padX: 14 } as const;

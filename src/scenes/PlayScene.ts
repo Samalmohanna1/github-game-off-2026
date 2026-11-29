@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { Music } from '@/audio/Music';
+import { loadMusic, Music } from '@/audio/Music';
 import { stopMenuMusic } from '@/audio/standby';
 import { Synth } from '@/audio/Synth';
 import {
@@ -12,6 +12,7 @@ import {
   GAME_HEIGHT,
   GAME_WIDTH,
   LOCK_RUSH_DURATION,
+  READY_COUNT,
   SCREEN_LAYOUT,
   SHIFT_JOLT,
   TUTORIAL,
@@ -120,6 +121,9 @@ export class PlayScene extends Phaser.Scene {
   private panel: TutorialPanel | null = null;
   private startPrompt: GatedPrompt | null = null;
   private readyCount: ReadyCount | null = null;
+  // Whether the count may run: the track is loaded, or it was waited for long
+  // enough (startCount).
+  private trackReady = true;
   // Set once the scene has asked to restart, so a second ask can't.
   private leaving = false;
   // The URL's playtest shortcuts, honored on the dev server only, so a
@@ -219,10 +223,18 @@ export class PlayScene extends Phaser.Scene {
   }
 
   // READY?, 3, 2, 1 on an empty stage, a beep on each number and a higher one
-  // as the first wall comes with the music.
+  // as the first wall comes with the music. READY? holds until the track is
+  // ready to come in on the beat, or READY_COUNT.trackWaitMs has passed.
   private startCount(): void {
     stopMenuMusic();
     this.phase = 'ready';
+    const audio = webAudio(this);
+    this.trackReady = audio === null;
+    if (audio !== null) {
+      const ready = () => (this.trackReady = true);
+      void loadMusic(audio.ctx).then(ready);
+      this.time.delayedCall(READY_COUNT.trackWaitMs, ready);
+    }
     this.hud.setWall(this.scoreKeeper.wallNumber);
     this.wall.setAlpha(0);
     this.readyCount = new ReadyCount(
@@ -245,7 +257,7 @@ export class PlayScene extends Phaser.Scene {
 
   update(_time: number, deltaMs: number): void {
     if (this.debug.visible) this.debug.show(this.debugRows());
-    if (this.phase === 'ready') this.readyCount?.advance(deltaMs);
+    if (this.phase === 'ready' && this.trackReady) this.readyCount?.advance(deltaMs);
     if (this.sequence.paused) return;
     if (this.phase === 'failing') this.figure.updateTumble(deltaMs);
     if (this.phase === 'approach') {

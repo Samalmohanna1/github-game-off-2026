@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import * as C from '@/config';
 
@@ -258,6 +259,14 @@ describe('color system', () => {
 
   it('names every palette color once', () => {
     expect(palette.size).toBe(Object.keys(C.PALETTE).length);
+  });
+
+  // The page around the canvas (index.html) shows as the letterbox bars and
+  // before the first frame, so it is the void's color too.
+  it("sets the page around the game in the void's color", () => {
+    const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+    const background = /background:\s*(#[0-9a-f]{6})/i.exec(html)?.[1];
+    expect(background && css(background)).toBe(C.COLORS.void);
   });
 });
 
