@@ -56,6 +56,21 @@ describe('the page art', () => {
     expect(pngSize('docs/promo/banner-stage.png')[0]).toBe(960);
   });
 
+  // The itch.io description (HTML, since itch.io doesn't render Markdown)
+  // shows the gameplay GIF from this repo and keeps the README's credits.
+  it("keeps the itch.io description's GIF in the repo, and its credits", () => {
+    const description = readFileSync(new URL('docs/promo/itch-description.html', ROOT), 'utf8');
+    const gif = /<img src="([^"]+)"/.exec(description)?.[1] ?? '';
+    expect(gif.startsWith(RAW)).toBe(true);
+    expect(existsSync(new URL(gif.slice(RAW.length), ROOT))).toBe(true);
+    expect(/<img [^>]*alt="[^"]{20,}"/.test(description)).toBe(true);
+    const readme = readFileSync(new URL('README.md', ROOT), 'utf8');
+    for (const credit of ['SleepySam', 'written with AI', 'Pixel War 2', 'https://abstractionmusic.com/', 'SIL Open Font License']) {
+      expect(readme).toContain(credit);
+      expect(description).toContain(credit);
+    }
+  });
+
   // One cell of the back wall's grid (GridVoid), to the nearest pixel.
   it("tiles the background in the back wall's grid cells", () => {
     const cell = Math.round(LANE_WIDTH * WALL_START_SCALE);
