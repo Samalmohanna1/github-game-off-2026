@@ -16,8 +16,10 @@ interface Target {
 // settles to the outline (M10b review). A Shift Wall's target lane gets a
 // thick ochre outline with chevrons pointing the way the hole went, so the
 // two differ by shape as well as color. Every other tile is plain floor.
+// Over the tutorial's veil, the lit tile is lime instead (setVeiled).
 export class LaneTiles extends Phaser.GameObjects.Graphics {
   private litLane: number | null = null;
+  private litColor: number = COLORS.laneLit;
   private target: Target | null = null;
   // How far the marker has grown into place, and how much of its fill is
   // left, 0-1.
@@ -50,6 +52,12 @@ export class LaneTiles extends Phaser.GameObjects.Graphics {
     this.redraw();
   }
 
+  // The tutorial's veil darkens the runway, where deep green no longer reads.
+  setVeiled(veiled: boolean): void {
+    this.litColor = veiled ? COLORS.laneLitVeiled : COLORS.laneLit;
+    this.redraw();
+  }
+
   setTarget(target: Target | null): void {
     if (target?.lane === this.target?.lane && target?.dir === this.target?.dir) return;
     this.target = target;
@@ -61,9 +69,9 @@ export class LaneTiles extends Phaser.GameObjects.Graphics {
     if (this.litLane !== null) {
       const { grown, fill } = this.marker;
       const marker = toVectors(shrunk(tile(this.litLane), (1 - LANE_LIT.inset) * (LANE_LIT.from + (1 - LANE_LIT.from) * grown)));
-      this.fillStyle(COLORS.laneLit, fill);
+      this.fillStyle(this.litColor, fill);
       this.fillPoints(marker, true);
-      this.lineStyle(LANE_LIT.lineWidth, COLORS.laneLit);
+      this.lineStyle(LANE_LIT.lineWidth, this.litColor);
       this.strokePoints(marker, true, true);
     }
     if (this.target !== null) {

@@ -53,13 +53,13 @@ import { prefersReducedMotion, webAudio } from '@/scenes/ui';
 
 // Draw order. The wall stays behind the figure; a cleared wall's completion
 // is drawn over the figure, where the hole and the pose line up. The
-// tutorial's veil dims the stage (the void, the runway and its tiles) under
-// everything the player plays with and reads.
+// tutorial's veil dims the stage (the void and the runway) under everything
+// the player plays with and reads.
 const LAYER = {
   background: 0,
   floor: 1,
-  laneTiles: 2,
-  tutorialVeil: 3,
+  tutorialVeil: 2,
+  laneTiles: 3,
   wall: 4,
   figure: 5,
   completion: 6,
@@ -204,6 +204,7 @@ export class PlayScene extends Phaser.Scene {
     this.hud.setVisible(false);
     this.tutorial = new TutorialSteps();
     this.panel = new TutorialPanel(this, LAYER.tutorialVeil).setDepth(LAYER.hud);
+    this.laneTiles.setVeiled(true);
     this.startWall();
     this.panel.show(this.tutorial.step, this.cardPlace(this.tutorial.step));
   }
@@ -465,9 +466,10 @@ export class PlayScene extends Phaser.Scene {
       this.synth?.whomp();
       if (!prefersReducedMotion()) this.cameras.main.shake(FAIL_SHAKE_MS, FAIL_SHAKE_INTENSITY);
     });
-    // A fail in the tutorial fades its card as the wall hits, plays out, then
-    // replays the tutorial wall.
+    // A fail in the tutorial fades its card and veil as the wall hits, plays
+    // out, then replays the tutorial wall.
     this.panel?.hide();
+    this.laneTiles.setVeiled(false);
     this.time.delayedCall(FAIL_TO_GAME_OVER_MS, () => (this.mode === 'tutorial' ? this.leave('tutorial') : this.endRun()));
   }
 

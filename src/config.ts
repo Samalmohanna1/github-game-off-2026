@@ -59,6 +59,10 @@ export const COLORS = {
   floorEdge: PALETTE.lime, // the glowing lines down its sides
   floorSeam: PALETTE.creamDeep, // decorative tile seams
   laneLit: PALETTE.greenDeep,
+  // The lit tile over the tutorial's veil, which darkens the runway past
+  // where deep green reads; lime, which deep green darkens for cream, reads
+  // there.
+  laneLitVeiled: PALETTE.lime,
   // The wall (M10b review 4): a dark glass display panel (WALL_DISPLAY),
   // shading from near-black to dark green, with a cell grid, lime dots at its
   // crossings and scanlines, in a neon lime frame that glows inward, with the
@@ -309,10 +313,11 @@ export const TITLE = {
 // band, which step 3's card takes, to capsWarningY, under the card.
 // A dark green veil (COLORS.tutorialVeil, at veilAlpha) dims the stage
 // behind the cards for the whole tutorial, so they stand out (a review asked
-// for it). It covers the void and the runway only: the wall, the figure, the
-// bar, the HUD and the cards stay at full strength over it, since the player
-// is reading and playing with them. It fades in with step 1's card and out
-// with the last card. ms and px.
+// for it). It covers the void and the runway only: the lane tiles, the
+// wall, the figure, the bar, the HUD and the cards stay at full strength
+// over it, since the player is reading and playing with them, and the lit
+// tile turns lime to read on the darkened runway (COLORS.laneLitVeiled). It
+// fades in with step 1's card and out with the last card. ms and px.
 export const TUTORIAL = {
   card: { width: 600, sideWidth: 400, padX: 26, titleY: 36, textY: 76, lineHeight: 31, padBottom: 16 },
   marginX: 24,

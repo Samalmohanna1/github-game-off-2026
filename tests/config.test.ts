@@ -345,9 +345,10 @@ describe('graphics contrast', () => {
   });
 
   // The tutorial's veil dims the void and the runway under everything else.
-  // On them, the dark cards' edge, the figure's edge and the hole's edge
-  // (round the dimmed runway it shows) must still read, and the veil must
-  // leave the runway well short of the cream it was, or it isn't dimming.
+  // On them, the dark cards' edge, the figure's edge, the hole's edge (round
+  // the dimmed runway it shows) and the lit tile must still read, and the
+  // veil must leave the runway well short of the cream it was, or it isn't
+  // dimming.
   describe("the tutorial's veil", () => {
     const veiled = (color: number) => over(C.COLORS.tutorialVeil, C.TUTORIAL.veilAlpha, color);
     const stage = { void: C.COLORS.void, voidGlow: C.COLORS.voidGlow, floor: C.COLORS.floor } as const;
@@ -356,9 +357,13 @@ describe('graphics contrast', () => {
       expect(contrastRatio(C.COLORS.darkCardEdge, veiled(color))).toBeGreaterThanOrEqual(NON_TEXT_RATIO);
     });
 
-    it('outlines the figure, and edges the hole, clearly on the veiled runway', () => {
-      expect(contrastRatio(C.COLORS.figureEdge, veiled(C.COLORS.floor))).toBeGreaterThanOrEqual(NON_TEXT_RATIO);
-      expect(contrastRatio(C.COLORS.holeEdge, veiled(C.COLORS.floor))).toBeGreaterThanOrEqual(NON_TEXT_RATIO);
+    it.each(['figureEdge', 'holeEdge', 'laneLitVeiled'] as const)('%s reads clearly on the veiled runway', (name) => {
+      expect(contrastRatio(C.COLORS[name], veiled(C.COLORS.floor))).toBeGreaterThanOrEqual(NON_TEXT_RATIO);
+    });
+
+    // Why the lit tile changes color over the veil.
+    it('would lose the deep green lit tile on the veiled runway', () => {
+      expect(contrastRatio(C.COLORS.laneLit, veiled(C.COLORS.floor))).toBeLessThan(NON_TEXT_RATIO);
     });
 
     it('is a deeper green than the void, and dims the runway to under a third of its light', () => {
