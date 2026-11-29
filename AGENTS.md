@@ -67,12 +67,15 @@ its scale places it at any depth.
 - **[README.md](./README.md)**: the game's page for players and the jam:
   what it is, that it is a GitHub Game Off 2026 submission, how to play,
   the tutorial, Shift Walls, scoring, comfort and the credits, each
-  screenshot from `docs/screenshots/` beside the section it shows. It
-  doubles as the itch.io page's description, after the user's earlier jam
-  page (https://sleepy-sam.itch.io/that-dangerous-bug): a short pitch, then
-  plain headings over bullets that lead with a bold keyword, and no tables,
-  so it pastes into itch.io as it is. No emoji (the user's ask), and the
-  screenshots stay in the flow, not gathered at the end. Keep that shape.
+  screenshot from `docs/screenshots/` beside the section it shows, after
+  the user's earlier jam page (https://sleepy-sam.itch.io/that-dangerous-bug):
+  a short pitch, then plain headings over bullets that lead with a bold
+  keyword, and no tables. No emoji (the user's ask), and the screenshots
+  stay in the flow, not gathered at the end. Keep that shape. itch.io
+  doesn't render Markdown, so its page's description is a shorter HTML
+  version, `docs/promo/itch-description.html`: the gameplay GIF at the top,
+  how to play, and the credits. Keep the two in step
+  (`tests/page-meta.test.ts` checks they carry the same credits).
   Nothing for developers: setup, commands, the dev URL options and the
   itch.io upload are in this file (Development, Deploy).
 - **[CLAUDE.md](./CLAUDE.md)**: a pointer to this file for Claude Code, which
@@ -158,10 +161,10 @@ vite.config.ts             # base './', @/ alias, Vitest config
 AGENTS.md                  # this file
 CLAUDE.md                  # pointer to AGENTS.md for Claude Code
 PLAN.md                    # game design + milestones
-README.md                  # the game for players, also the itch.io description: the Game Off entry, how to play, screenshots, credits
+README.md                  # the game for players: the Game Off entry, how to play, screenshots, credits
 docs/
   screenshots/             # README screenshots, 1280×720 PNGs from the real game (title, tutorial, play, Shift Wall, PERFECT)
-  promo/                   # the itch.io page's art and the link previews' image, from the game's own title lockup and grid (see Deploy)
+  promo/                   # the itch.io page: its HTML description, a gameplay GIF and video, its art and the link previews' image, from the game itself (see Deploy)
 src/
   main.ts                  # Phaser game config + scene list
   config.ts                # every tunable number (PLAN.md §8), palette and fonts
@@ -614,7 +617,20 @@ playtest covers.
      1280×720.
 
   Try the build first with `npm run preview`.
-- **The itch.io page:** its description is the README (Companion docs).
+- **The itch.io page:** its description is
+  `docs/promo/itch-description.html`, pasted into the description's HTML
+  editor (itch.io doesn't render Markdown): a shorter README with the
+  gameplay GIF at the top, its `src` the GIF on GitHub's `main` (or upload
+  it to itch.io and swap the link in).
+  - `gameplay.gif` (800×450, 15 fps, 7.4 s, 2.5 MB) and `gameplay.mp4`
+    (1280×720, 30 fps, silent): a run from wall 3 (`?wall=3`), a PERFECT,
+    then the first Shift Wall, callout, slide and all, and another. Recorded
+    in headless Edge frame by frame: the page's clock is faked and Phaser's
+    loop stepped by hand (`game.loop.sleep()`, then `loop.step()`, with
+    `Date.now` overridden too, since the tweens read it), so every frame is
+    evenly timed, while an in-page player sends key events at human-ish
+    pauses.
+
   Its art is in `docs/promo/`, rendered in headless Edge from the game's own
   `TitleLockup` and `GridVoid` in a scene added at runtime (nothing in the
   game draws it), then cut to size:
