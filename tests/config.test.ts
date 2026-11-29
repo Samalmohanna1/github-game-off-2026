@@ -21,6 +21,15 @@ function contrastRatio(a: number, b: number): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+// `color` seen through `top` drawn at `alpha`, blended per channel as the
+// renderer does.
+function over(top: number, alpha: number, color: number): number {
+  return [16, 8, 0].reduce((rgb, shift) => {
+    const mixed = Math.round(alpha * ((top >> shift) & 0xff) + (1 - alpha) * ((color >> shift) & 0xff));
+    return rgb | (mixed << shift);
+  }, 0);
+}
+
 describe('config', () => {
   it('runs at 1280×720', () => {
     expect([C.GAME_WIDTH, C.GAME_HEIGHT]).toEqual([1280, 720]);
@@ -333,6 +342,31 @@ describe('graphics contrast', () => {
     for (const line of [C.COLORS.trayLine, C.COLORS.trayAccent]) {
       expect(contrastRatio(line, C.COLORS.darkCard)).toBeGreaterThanOrEqual(NON_TEXT_RATIO);
     }
+  });
+
+  // The tutorial's veil dims the void and the runway under everything else.
+  // On them, the dark cards' edge, the figure's edge and the hole's edge
+  // (round the dimmed runway it shows) must still read, and the veil must
+  // leave the runway well short of the cream it was, or it isn't dimming.
+  describe("the tutorial's veil", () => {
+    const veiled = (color: number) => over(C.COLORS.tutorialVeil, C.TUTORIAL.veilAlpha, color);
+    const stage = { void: C.COLORS.void, voidGlow: C.COLORS.voidGlow, floor: C.COLORS.floor } as const;
+
+    it.each(Object.entries(stage))('edges the dark cards clearly on the veiled %s', (_name, color) => {
+      expect(contrastRatio(C.COLORS.darkCardEdge, veiled(color))).toBeGreaterThanOrEqual(NON_TEXT_RATIO);
+    });
+
+    it('outlines the figure, and edges the hole, clearly on the veiled runway', () => {
+      expect(contrastRatio(C.COLORS.figureEdge, veiled(C.COLORS.floor))).toBeGreaterThanOrEqual(NON_TEXT_RATIO);
+      expect(contrastRatio(C.COLORS.holeEdge, veiled(C.COLORS.floor))).toBeGreaterThanOrEqual(NON_TEXT_RATIO);
+    });
+
+    it('is a deeper green than the void, and dims the runway to under a third of its light', () => {
+      const veil = C.COLORS.tutorialVeil;
+      const green = (c: number) => ((c >> 8) & 0xff) - Math.max((c >> 16) & 0xff, c & 0xff);
+      expect(green(veil)).toBeGreaterThan(green(C.COLORS.void));
+      expect(relativeLuminance(veiled(C.COLORS.floor))).toBeLessThan(relativeLuminance(C.COLORS.floor) / 3);
+    });
   });
 
   // M11 review 4: the rule under GAME OVER.

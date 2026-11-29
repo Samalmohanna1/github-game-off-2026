@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH, TUTORIAL } from '@/config';
+import { COLORS, GAME_HEIGHT, GAME_WIDTH, TUTORIAL } from '@/config';
 import { TUTORIAL_CARDS } from '@/data/tutorial';
 import { TUTORIAL_STEPS, type TutorialStep } from '@/logic/tutorial';
 import type { CardPlace } from '@/logic/tutorial-layout';
@@ -13,17 +13,27 @@ import { centerGlyphs, textStyle } from '@/scenes/text-styles';
 // sentence under them. A card fades out before the next fades in (fades are
 // not motion, so they play for reduced motion too). Until the last step,
 // ENTER TO SKIP sits in the top-right corner, where the HUD's WALL card
-// shows from step 3.
+// shows from step 3. Behind it all, a dark green veil dims the stage
+// (TUTORIAL.veilAlpha), drawn at veilDepth, under what the player plays
+// with, so the cards stand out; it fades in with the first card and out
+// with the last.
 export class TutorialPanel extends Phaser.GameObjects.Container {
   private card: Phaser.GameObjects.Container | null = null;
   private readonly skip: Phaser.GameObjects.Container;
+  private readonly veil: Phaser.GameObjects.Rectangle;
   private cardBottom = 0;
 
-  constructor(scene: Phaser.Scene) {
+  constructor(scene: Phaser.Scene, veilDepth: number) {
     super(scene);
     scene.add.existing(this);
     this.skip = this.makeSkip();
     this.add(this.skip);
+    // Not one of the panel's children, which all share its depth.
+    this.veil = scene.add
+      .rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, COLORS.tutorialVeil, TUTORIAL.veilAlpha)
+      .setOrigin(0, 0)
+      .setDepth(veilDepth)
+      .setAlpha(0);
   }
 
   // The current card's foot, for what goes under it.
@@ -37,6 +47,7 @@ export class TutorialPanel extends Phaser.GameObjects.Container {
     this.add(this.card);
     this.card.setAlpha(0);
     this.scene.tweens.add({ targets: this.card, alpha: 1, duration: TUTORIAL.fadeMs, delay: hadCard ? TUTORIAL.fadeMs : 0 });
+    if (!hadCard) this.scene.tweens.add({ targets: this.veil, alpha: 1, duration: TUTORIAL.fadeMs });
     if (step === 'score') this.fade(this.skip);
   }
 
@@ -44,6 +55,8 @@ export class TutorialPanel extends Phaser.GameObjects.Container {
   hide(): void {
     this.fadeOutCard();
     this.fade(this.skip);
+    this.scene.tweens.killTweensOf(this.veil);
+    this.fade(this.veil);
   }
 
   // Fades the current card out and lets it go; false if there was none.
@@ -56,7 +69,7 @@ export class TutorialPanel extends Phaser.GameObjects.Container {
     return true;
   }
 
-  private fade(target: Phaser.GameObjects.Container): void {
+  private fade(target: Phaser.GameObjects.Container | Phaser.GameObjects.Rectangle): void {
     this.scene.tweens.add({ targets: target, alpha: 0, duration: TUTORIAL.fadeMs });
   }
 

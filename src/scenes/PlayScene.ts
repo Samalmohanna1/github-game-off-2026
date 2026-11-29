@@ -52,19 +52,22 @@ import { outlinedStyle } from '@/scenes/text-styles';
 import { prefersReducedMotion, webAudio } from '@/scenes/ui';
 
 // Draw order. The wall stays behind the figure; a cleared wall's completion
-// is drawn over the figure, where the hole and the pose line up.
+// is drawn over the figure, where the hole and the pose line up. The
+// tutorial's veil dims the stage (the void, the runway and its tiles) under
+// everything the player plays with and reads.
 const LAYER = {
   background: 0,
   floor: 1,
   laneTiles: 2,
-  wall: 3,
-  figure: 4,
-  completion: 5,
-  label: 6,
-  tray: 7,
-  hud: 8,
-  pause: 9,
-  debug: 10,
+  tutorialVeil: 3,
+  wall: 4,
+  figure: 5,
+  completion: 6,
+  label: 7,
+  tray: 8,
+  hud: 9,
+  pause: 10,
+  debug: 11,
 } as const;
 
 // Kept in the game registry so the overlay stays on across walls and restarts.
@@ -200,7 +203,7 @@ export class PlayScene extends Phaser.Scene {
   private startTutorial(): void {
     this.hud.setVisible(false);
     this.tutorial = new TutorialSteps();
-    this.panel = new TutorialPanel(this).setDepth(LAYER.hud);
+    this.panel = new TutorialPanel(this, LAYER.tutorialVeil).setDepth(LAYER.hud);
     this.startWall();
     this.panel.show(this.tutorial.step, this.cardPlace(this.tutorial.step));
   }

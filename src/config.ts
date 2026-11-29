@@ -17,6 +17,7 @@ export const PALETTE = {
   ink: 0x20201f, // mock swatch: the figure and dark text
   greenDark: 0x17472d, // mock swatch: the void's light toward the seam, the wall panel's foot
   voidInk: 0x0b1510, // greenDark, taken almost to black: the void, the bar, the wall panel
+  voidGreen: 0x052414, // voidInk with its green punched up: the tutorial's veil
   greenDeep: 0x2f7f3a, // deepened to hold 3:1 on cream: the lit lane tile, lit squares
   lime: 0xb4ec4a, // the acid accent: the seam, edges, slashes, held keys, the wall's neon
   // Cream and lime, faded toward the bar (65% over voidInk): the bar's waiting
@@ -141,6 +142,9 @@ export const COLORS = {
   gameOverRule: PALETTE.lime,
   debugPanel: PALETTE.cream,
   veil: PALETTE.voidInk, // over the paused game
+  // The tutorial's veil over the stage, a deeper green than the void so the
+  // dark cards on it still read as cards.
+  tutorialVeil: PALETTE.voidGreen,
   // The studio's splash before the title: charcoal, as the user asked (ink
   // until a review asked for darker).
   splash: PALETTE.charcoal,
@@ -302,8 +306,13 @@ export const TITLE = {
 // continueLockoutMs, long enough for the cleared wall's completion to play
 // out, then for every key to be let go (RestartGate); the HUD fades in over
 // hudFadeMs as it starts, and the Caps Lock warning moves from the top
-// band, which step 3's card takes, to capsWarningY, under the card. ms and
-// px.
+// band, which step 3's card takes, to capsWarningY, under the card.
+// A dark green veil (COLORS.tutorialVeil, at veilAlpha) dims the stage
+// behind the cards for the whole tutorial, so they stand out (a review asked
+// for it). It covers the void and the runway only: the wall, the figure, the
+// bar, the HUD and the cards stay at full strength over it, since the player
+// is reading and playing with them. It fades in with step 1's card and out
+// with the last card. ms and px.
 export const TUTORIAL = {
   card: { width: 600, sideWidth: 400, padX: 26, titleY: 36, textY: 76, lineHeight: 31, padBottom: 16 },
   marginX: 24,
@@ -318,6 +327,7 @@ export const TUTORIAL = {
   continueLockoutMs: 1600,
   hudFadeMs: 300,
   capsWarningY: 163,
+  veilAlpha: 0.65,
 } as const;
 // After the tutorial: READY? for readyMs, then 3, 2, 1, stepMs each, then the
 // first wall comes and the music starts with it. One step is a beat of the
