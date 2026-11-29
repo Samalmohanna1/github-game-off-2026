@@ -46,10 +46,11 @@ const TONE_COLOR: Readonly<Record<SquareTone, number>> = {
 // breathe in a wave across it, squares that fall slowly to the seam and fade
 // (M10b review 3), and streaks of light running down the floor. The floor
 // drifts toward the camera with a wave of light through its rows. Every cycle
-// is steady and set by hand, never random. All still for reduced motion.
+// is steady and set by hand, never random. All still for reduced motion,
+// and from freeze() on (the tutorial's last step holds the stage still).
 export class GridVoid extends Phaser.GameObjects.Container {
   private readonly moving: Phaser.GameObjects.Graphics;
-  private readonly still = prefersReducedMotion();
+  private still = prefersReducedMotion();
 
   constructor(scene: Phaser.Scene) {
     super(scene);
@@ -71,6 +72,11 @@ export class GridVoid extends Phaser.GameObjects.Container {
 
   preUpdate(time: number): void {
     if (!this.still) this.drawMoving(time);
+  }
+
+  // Stops the motion where it is.
+  freeze(): void {
+    this.still = true;
   }
 
   private drawMoving(time: number): void {

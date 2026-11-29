@@ -52,19 +52,22 @@ import { outlinedStyle } from '@/scenes/text-styles';
 import { prefersReducedMotion, webAudio } from '@/scenes/ui';
 
 // Draw order. The wall stays behind the figure; a cleared wall's completion
-// is drawn over the figure, where the hole and the pose line up.
+// is drawn over the figure, where the hole and the pose line up. The
+// tutorial's veil dims the stage (the void and the runway) under everything
+// the player plays with and reads.
 const LAYER = {
   background: 0,
   floor: 1,
-  laneTiles: 2,
-  wall: 3,
-  figure: 4,
-  completion: 5,
-  label: 6,
-  tray: 7,
-  hud: 8,
-  pause: 9,
-  debug: 10,
+  tutorialVeil: 2,
+  laneTiles: 3,
+  wall: 4,
+  figure: 5,
+  completion: 6,
+  label: 7,
+  tray: 8,
+  hud: 9,
+  pause: 10,
+  debug: 11,
 } as const;
 
 // Kept in the game registry so the overlay stays on across walls and restarts.
@@ -96,6 +99,7 @@ export class PlayScene extends Phaser.Scene {
   private sequence!: LetterSequence;
   private scoreKeeper!: ScoreKeeper;
   private keyboard!: KeyboardInput;
+  private background!: GridVoid;
   private wall!: Wall;
   private completion!: Completion;
   private figure!: Figure;
@@ -143,7 +147,7 @@ export class PlayScene extends Phaser.Scene {
     // The Shift Wall jolt and the fail's shake move the camera past the
     // scene's edge, where the void should go on.
     this.cameras.main.setBackgroundColor(COLORS.void);
-    new GridVoid(this).setDepth(LAYER.background);
+    this.background = new GridVoid(this).setDepth(LAYER.background);
     new Floor(this).setDepth(LAYER.floor);
     this.laneTiles = new LaneTiles(this).setDepth(LAYER.laneTiles);
     this.wall = new Wall(this).setDepth(LAYER.wall);
@@ -200,7 +204,8 @@ export class PlayScene extends Phaser.Scene {
   private startTutorial(): void {
     this.hud.setVisible(false);
     this.tutorial = new TutorialSteps();
-    this.panel = new TutorialPanel(this).setDepth(LAYER.hud);
+    this.panel = new TutorialPanel(this, LAYER.tutorialVeil).setDepth(LAYER.hud);
+    this.laneTiles.setVeiled(true);
     this.startWall();
     this.panel.show(this.tutorial.step, this.cardPlace(this.tutorial.step));
   }
@@ -437,8 +442,30 @@ export class PlayScene extends Phaser.Scene {
       scale: prefersReducedMotion() ? 1 : exitGrow,
       duration: exitMs,
       ease: 'Quad.easeIn',
+      onComplete: () => (this.mode === 'tutorial' ? this.settleTutorial() : this.startWall()),
+    });
+  }
+
+  // The tutorial's last step, once its wall has gone: the stage resets to how
+  // a run starts and holds still behind the card until Start (a review asked
+  // for it). The bar and the lit tile clear, the figure fades out and back in
+  // standing in the middle lane, and the background stops moving. Every key
+  // is ignored now, as after any lock.
+  private settleTutorial(): void {
+    this.sequence.startWall([]);
+    this.sequence.lock();
+    this.tray.setLetters(0);
+    this.laneTiles.setLit(null);
+    this.background.freeze();
+    this.tweens.add({
+      targets: this.figure,
+      alpha: 0,
+      duration: TUTORIAL.fadeMs,
       onComplete: () => {
-        if (this.mode !== 'tutorial') this.startWall();
+        this.figureLane = CENTER_LANE;
+        this.figure.resetPose();
+        this.figure.setX(laneCenterX(CENTER_LANE));
+        this.tweens.add({ targets: this.figure, alpha: 1, duration: TUTORIAL.fadeMs });
       },
     });
   }
@@ -462,9 +489,10 @@ export class PlayScene extends Phaser.Scene {
       this.synth?.whomp();
       if (!prefersReducedMotion()) this.cameras.main.shake(FAIL_SHAKE_MS, FAIL_SHAKE_INTENSITY);
     });
-    // A fail in the tutorial fades its card as the wall hits, plays out, then
-    // replays the tutorial wall.
+    // A fail in the tutorial fades its card and veil as the wall hits, plays
+    // out, then replays the tutorial wall.
     this.panel?.hide();
+    this.laneTiles.setVeiled(false);
     this.time.delayedCall(FAIL_TO_GAME_OVER_MS, () => (this.mode === 'tutorial' ? this.leave('tutorial') : this.endRun()));
   }
 

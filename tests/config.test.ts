@@ -21,6 +21,15 @@ function contrastRatio(a: number, b: number): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+// `color` seen through `top` drawn at `alpha`, blended per channel as the
+// renderer does.
+function over(top: number, alpha: number, color: number): number {
+  return [16, 8, 0].reduce((rgb, shift) => {
+    const mixed = Math.round(alpha * ((top >> shift) & 0xff) + (1 - alpha) * ((color >> shift) & 0xff));
+    return rgb | (mixed << shift);
+  }, 0);
+}
+
 describe('config', () => {
   it('runs at 1280×720', () => {
     expect([C.GAME_WIDTH, C.GAME_HEIGHT]).toEqual([1280, 720]);
@@ -335,6 +344,36 @@ describe('graphics contrast', () => {
     }
   });
 
+  // The tutorial's veil dims the void and the runway under everything else.
+  // On them, the dark cards' edge, the figure's edge, the hole's edge (round
+  // the dimmed runway it shows) and the lit tile must still read, and the
+  // veil must leave the runway well short of the cream it was, or it isn't
+  // dimming.
+  describe("the tutorial's veil", () => {
+    const veiled = (color: number) => over(C.COLORS.tutorialVeil, C.TUTORIAL.veilAlpha, color);
+    const stage = { void: C.COLORS.void, voidGlow: C.COLORS.voidGlow, floor: C.COLORS.floor } as const;
+
+    it.each(Object.entries(stage))('edges the dark cards clearly on the veiled %s', (_name, color) => {
+      expect(contrastRatio(C.COLORS.darkCardEdge, veiled(color))).toBeGreaterThanOrEqual(NON_TEXT_RATIO);
+    });
+
+    it.each(['figureEdge', 'holeEdge', 'laneLitVeiled'] as const)('%s reads clearly on the veiled runway', (name) => {
+      expect(contrastRatio(C.COLORS[name], veiled(C.COLORS.floor))).toBeGreaterThanOrEqual(NON_TEXT_RATIO);
+    });
+
+    // Why the lit tile changes color over the veil.
+    it('would lose the deep green lit tile on the veiled runway', () => {
+      expect(contrastRatio(C.COLORS.laneLit, veiled(C.COLORS.floor))).toBeLessThan(NON_TEXT_RATIO);
+    });
+
+    it('is a deeper green than the void, and dims the runway to under a third of its light', () => {
+      const veil = C.COLORS.tutorialVeil;
+      const green = (c: number) => ((c >> 8) & 0xff) - Math.max((c >> 16) & 0xff, c & 0xff);
+      expect(green(veil)).toBeGreaterThan(green(C.COLORS.void));
+      expect(relativeLuminance(veiled(C.COLORS.floor))).toBeLessThan(relativeLuminance(C.COLORS.floor) / 3);
+    });
+  });
+
   // M11 review 4: the rule under GAME OVER.
   it('reads the game-over rule on its card', () => {
     expect(contrastRatio(C.COLORS.gameOverRule, C.COLORS.darkCard)).toBeGreaterThanOrEqual(NON_TEXT_RATIO);
@@ -480,9 +519,10 @@ describe('screen layouts', () => {
       expect(C.HINT_CARD.cut).toBeLessThan(C.HINT_CARD.height / 2);
     });
 
-    it('waits on step 3 until the cleared wall has played out', () => {
+    it('waits on step 3 until the cleared wall has played out and the stage has reset', () => {
       const { pixelMs, restoreMs, holdMs, exitMs } = C.WALL_COMPLETE;
-      expect(T.continueLockoutMs).toBeGreaterThanOrEqual(C.LOCK_RUSH_DURATION + pixelMs + restoreMs + holdMs + exitMs);
+      const figureBack = 2 * T.fadeMs;
+      expect(T.continueLockoutMs).toBeGreaterThanOrEqual(C.LOCK_RUSH_DURATION + pixelMs + restoreMs + holdMs + exitMs + figureBack);
     });
 
     it('counts READY?, 3, 2, 1 on beats of the game track, over the stage and above the figure', () => {
