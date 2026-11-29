@@ -519,9 +519,10 @@ describe('screen layouts', () => {
       expect(C.HINT_CARD.cut).toBeLessThan(C.HINT_CARD.height / 2);
     });
 
-    it('waits on step 3 until the cleared wall has played out', () => {
+    it('waits on step 3 until the cleared wall has played out and the stage has reset', () => {
       const { pixelMs, restoreMs, holdMs, exitMs } = C.WALL_COMPLETE;
-      expect(T.continueLockoutMs).toBeGreaterThanOrEqual(C.LOCK_RUSH_DURATION + pixelMs + restoreMs + holdMs + exitMs);
+      const figureBack = 2 * T.fadeMs;
+      expect(T.continueLockoutMs).toBeGreaterThanOrEqual(C.LOCK_RUSH_DURATION + pixelMs + restoreMs + holdMs + exitMs + figureBack);
     });
 
     it('counts READY?, 3, 2, 1 on beats of the game track, over the stage and above the figure', () => {

@@ -99,6 +99,7 @@ export class PlayScene extends Phaser.Scene {
   private sequence!: LetterSequence;
   private scoreKeeper!: ScoreKeeper;
   private keyboard!: KeyboardInput;
+  private background!: GridVoid;
   private wall!: Wall;
   private completion!: Completion;
   private figure!: Figure;
@@ -146,7 +147,7 @@ export class PlayScene extends Phaser.Scene {
     // The Shift Wall jolt and the fail's shake move the camera past the
     // scene's edge, where the void should go on.
     this.cameras.main.setBackgroundColor(COLORS.void);
-    new GridVoid(this).setDepth(LAYER.background);
+    this.background = new GridVoid(this).setDepth(LAYER.background);
     new Floor(this).setDepth(LAYER.floor);
     this.laneTiles = new LaneTiles(this).setDepth(LAYER.laneTiles);
     this.wall = new Wall(this).setDepth(LAYER.wall);
@@ -441,8 +442,30 @@ export class PlayScene extends Phaser.Scene {
       scale: prefersReducedMotion() ? 1 : exitGrow,
       duration: exitMs,
       ease: 'Quad.easeIn',
+      onComplete: () => (this.mode === 'tutorial' ? this.settleTutorial() : this.startWall()),
+    });
+  }
+
+  // The tutorial's last step, once its wall has gone: the stage resets to how
+  // a run starts and holds still behind the card until Start (a review asked
+  // for it). The bar and the lit tile clear, the figure fades out and back in
+  // standing in the middle lane, and the background stops moving. Every key
+  // is ignored now, as after any lock.
+  private settleTutorial(): void {
+    this.sequence.startWall([]);
+    this.sequence.lock();
+    this.tray.setLetters(0);
+    this.laneTiles.setLit(null);
+    this.background.freeze();
+    this.tweens.add({
+      targets: this.figure,
+      alpha: 0,
+      duration: TUTORIAL.fadeMs,
       onComplete: () => {
-        if (this.mode !== 'tutorial') this.startWall();
+        this.figureLane = CENTER_LANE;
+        this.figure.resetPose();
+        this.figure.setX(laneCenterX(CENTER_LANE));
+        this.tweens.add({ targets: this.figure, alpha: 1, duration: TUTORIAL.fadeMs });
       },
     });
   }

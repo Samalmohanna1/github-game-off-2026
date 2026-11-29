@@ -317,7 +317,11 @@ export const TITLE = {
 // wall, the figure, the bar, the HUD and the cards stay at full strength
 // over it, since the player is reading and playing with them, and the lit
 // tile turns lime to read on the darkened runway (COLORS.laneLitVeiled). It
-// fades in with step 1's card and out with the last card. ms and px.
+// fades in with step 1's card and out with the last card (0.65 until a
+// review asked for darker). In step 3, once the cleared wall has gone, the
+// stage resets and holds still behind the card: the figure fades out and
+// back in (fadeMs each way) standing in the middle lane, the bar and the
+// lit tile clear, and the background stops. ms and px.
 export const TUTORIAL = {
   card: { width: 600, sideWidth: 400, padX: 26, titleY: 36, textY: 76, lineHeight: 31, padBottom: 16 },
   marginX: 24,
@@ -332,7 +336,7 @@ export const TUTORIAL = {
   continueLockoutMs: 1600,
   hudFadeMs: 300,
   capsWarningY: 163,
-  veilAlpha: 0.65,
+  veilAlpha: 0.8,
 } as const;
 // After the tutorial: READY? for readyMs, then 3, 2, 1, stepMs each, then the
 // first wall comes and the music starts with it. One step is a beat of the
