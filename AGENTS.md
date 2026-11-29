@@ -19,8 +19,8 @@ keyboard.
 
 Current state: **Week 2**, built one milestone at a time (PLAN.md §10). The
 Week 1 prototype (M0–M7), the M8 feel pass, the M9 synthesized audio (with
-the user's music track added after M11), the M10 art for the play screen, the M10b grid void restyle and the M11 title,
-pause and game-over screens are done. The palette and fonts come from design
+Abstraction's "Pixel War 2" added as the music after M11), the M10 art for the play screen, the M10b grid void restyle and the M11 title,
+pause and game-over screens are done; M12, the ship, is under way. The palette and fonts come from design
 mocks kept outside the repo (`../design-mocks/`). Everything in play is
 drawn in code (the splash's Sleepy Sam is the one image), the wall's display panel included (M10b review 4, picked from the wall
 directions in `../design-mocks/wall-options*/`; supplied photos and
@@ -33,7 +33,7 @@ Scenes, one per screen:
 | `BootScene` | Final (M10b) | Starts loading the track (`loadMusic()`) and the Shift Wall's sound (`loadShiftWallSound()`) and rendering the menus' Standby (`loadStandby()`) in the background, so none of them holds up the title, and waits for the bundled fonts (`loadFonts()`, giving up after `FONT_LOAD_TIMEOUT`), then hands off to the splash, or straight to the title while `SPLASH.show` is off. |
 | `SplashScene` | Final (after M11) | The studio's card, at the user's request (turned off for a while, then back on; `SPLASH.show`): Sleepy Sam (`src/assets/sleepysam.png`), turned to lie on his side at 70%, floats up and down in the middle of a charcoal screen (`COLORS.splash`; still for reduced motion), and A SLEEPYSAM GAME fades in below him in cream Anton. After `SPLASH.leaveMs`, or at once on a click or a key, it dissolves through the void's color into the title, which fades in from it. |
 | `TitleScene` | Final (M11 review 6) | The grid stage, the lockup (`TitleLockup`, Option 2 of the user's title concepts) and a lime PLAY button below it over PRESS SPACE OR ENTER, centered as one block. The lockup is a dark card lit like a wall (a lime bloom outside its lime edge, the wall panel's glow inside) with SHAPE in cream, large, over SHIFT in lime, both in Anton leaning like the badges, SHIFT's right edge on the E's leaning edge, and the bar's line, half as big again, starting with its slashes under the S and stepping down to the top of SHIFT's S's lower tail. (Until review 5 it was a cream card slanting both ways; review 3 made it a stacked lockup.) A sound switch sits in the top-right corner (`MuteToggle`), showing both options on a dark track in a cream edge: muted on the left (a speaker crossed out), sound on the right (a speaker giving off waves). The one in force is lit, a cream knob over its slot with a dark speaker; the other is its speaker in faded white. A click slides the knob across, toggles Phaser's mute and never starts the game. Space or Enter plays, and so does any other click, which inside the itch.io iframe also gives the page keyboard focus; either leads to the interactive tutorial (`PlayScene` in its tutorial mode). The arrow keys move the focus between Play and the sound switch (`MenuFocus`), where Space or Enter flips the sound; a lime ring shows the focus once the arrows have moved it, and the hint shows only while Play has it. (Until a review asked that the mouse never be needed, the button read CLICK TO PLAY and only a click started.) The menus' music, Standby, starts here (`startMenuMusic()`), once the browser lets audio play, which on a fresh page is that first key or click, and plays on through the tutorial. |
-| `PlayScene` | Interim (M10b) | Three modes (`PlayStart`). **Tutorial**, after the title: the **interactive tutorial**, the real stage and rules on wall 1's plan, the wall waiting at its start until the first letter is held, one step at a time on a dark card by what it shows (`TutorialPanel`, placed by `tutorialCardPlace()`; each fades out before the next fades in), over a dark green veil that dims the void and the runway so the cards stand out, while the wall, the figure, the bar and the HUD stay bright over it (the lined-up tile turns lime there, where its deep green would fade): 1. LINE UP with Space, 2. HOLD ON to every letter, then, once the pose locks, 3. SCORE, as the HUD (hidden until then) fades in with the points; once the cleared wall has gone, the stage resets and holds still behind the card (the figure fades back in, standing in the middle lane, the bar and the lit tile clear, and the background stops moving); and a START button that waits for the completion and every key to be let go (`GatedPrompt`), its hint on a small dark card so it reads over the runway. A fail plays out and replays the tutorial wall; ENTER TO SKIP (top right, until step 3) goes to the count. Standby plays throughout. **Countdown**, after the tutorial: READY?, 3, 2, 1 on a lime badge where the first wall will appear (`ReadyCount`), a beat of the track each, with a beep per number and a higher one as the first wall comes with the music. **Run**, for Play again: straight into wall 1. Every run is the full Week 1 loop, driven by the difficulty curve (`planWall()` per wall: letter count, stretch range, Shift letters, wall time, hole distance, Shift Wall roll). A wall approaches with a hole cut from the poses (`wall-gen.ts`). Space lines the figure up, one lane toward the hole per press (during a Shift Wall's warning, toward the lane it is about to slide to); the arrow keys don't move it; the tray then prompts the wall's stretch-scored letters one at a time, and each held letter snaps its block into the target pose. Slips, wrong keys and the Shift rule follow PLAN.md §2. On a Shift Wall (wall 4+), the wall stops behind a SHIFT callout, turns orange with an arrow, and the hole slides 1 lane with a sideways jolt while the new lane's tile is marked on the floor; then the wall carries on; held letters stay, and new ones wait until the figure lines up again. All letters held while lined up locks the pose: a PERFECT / GREAT / CLOSE CALL label pops over the figure, the wall comes the rest of the way to the figure, the figure's cells light up lime like the panel's pixels and the panel fills back in (the completion), and the wall fades away as the next one fades in. Held blocks land with a squash, slipped ones slump back limp, a wrong key rattles the wall, and a CLOSE CALL plays the rush in slow motion. If the wall arrives first, it knocks the figure over: it topples toward the camera with its arms flailing, and its blocks come apart and bounce to a stop on the floor before the run ends. The music plays from the top through each run and stops as the wall hits (`Music`). Synthesized sounds (M9), tuned to its key, play over it: the countdown tick in CLOSE CALL range, clicks, slips, the PERFECT fanfare; on a Shift Wall the music turns down, still playing, for alert beeps as the warning shows and a voice calling "SHIFT WALL" as the hole slides, then comes back up; then, once it stops, the fail's hit and "whomp whomp whooom". Capital chips carry a Shift mark, a warning shows while Caps Lock is on, and losing focus pauses the game behind a veil, with PAUSED on a heading card and a lime RESUME button over PRESS SPACE OR ENTER on a small dark card (`PauseOverlay`, M11); Space, Enter or a click resumes. F2 toggles the debug overlay. Everything is drawn in the M10b art, a dark grid stage after the user's mockup: a glossy floor grid running back to a gridded back wall at the runway's far end, meeting it at a glowing lime seam, with lit cells that breathe, squares that fall slowly and fade, and streaks running down the floor; a cream runway with thin seams and glowing lime edges, where the figure stands centered on its lane's tile and the lined-up tile is marked; walls that are dark glass display panels lined on the figure's cells, with dots at the crossings, scanlines and the glow of a neon lime frame, with a see-through cutout in an equally thick lime edge; black blocks with cream seams between their cells and a cream edge; a dark line-art bar of cream key caps with lime slashes and a square per letter; SCORE and WALL on cream cards with lime slashes in the top corners; the timing label and the SHIFT callout on solid badges in a thick ink edge; and the Caps Lock warning in bright letters inside a thick dark outline. No texture anywhere. |
+| `PlayScene` | Interim (M10b) | Three modes (`PlayStart`). **Tutorial**, after the title: the **interactive tutorial**, the real stage and rules on wall 1's plan, the wall waiting at its start until the first letter is held, one step at a time on a dark card by what it shows (`TutorialPanel`, placed by `tutorialCardPlace()`; each fades out before the next fades in), over a dark green veil that dims the void and the runway so the cards stand out, while the wall, the figure, the bar and the HUD stay bright over it (the lined-up tile turns lime there, where its deep green would fade): 1. LINE UP with Space, 2. HOLD ON to every letter, then, once the pose locks, 3. SCORE, as the HUD (hidden until then) fades in with the points; once the cleared wall has gone, the stage resets and holds still behind the card (the figure fades back in, standing in the middle lane, the bar and the lit tile clear, and the background stops moving); and a START button that waits for the completion and every key to be let go (`GatedPrompt`), its hint on a small dark card so it reads over the runway. A fail plays out and replays the tutorial wall; ENTER TO SKIP (top right, until step 3) goes to the count. Standby plays throughout. **Countdown**, after the tutorial: READY?, 3, 2, 1 on a lime badge where the first wall will appear (`ReadyCount`), a beat of the track each (READY? holds until the track has loaded, for at most `READY_COUNT.trackWaitMs`, so it comes in on the beat), with a beep per number and a higher one as the first wall comes with the music. **Run**, for Play again: straight into wall 1. Every run is the full Week 1 loop, driven by the difficulty curve (`planWall()` per wall: letter count, stretch range, Shift letters, wall time, hole distance, Shift Wall roll). A wall approaches with a hole cut from the poses (`wall-gen.ts`). Space lines the figure up, one lane toward the hole per press (during a Shift Wall's warning, toward the lane it is about to slide to); the arrow keys don't move it; the tray then prompts the wall's stretch-scored letters one at a time, and each held letter snaps its block into the target pose. Slips, wrong keys and the Shift rule follow PLAN.md §2. On a Shift Wall (wall 4+), the wall stops behind a SHIFT callout, turns orange with an arrow, and the hole slides 1 lane with a sideways jolt while the new lane's tile is marked on the floor; then the wall carries on; held letters stay, and new ones wait until the figure lines up again. All letters held while lined up locks the pose: a PERFECT / GREAT / CLOSE CALL label pops over the figure, the wall comes the rest of the way to the figure, the figure's cells light up lime like the panel's pixels and the panel fills back in (the completion), and the wall fades away as the next one fades in. Held blocks land with a squash, slipped ones slump back limp, a wrong key rattles the wall, and a CLOSE CALL plays the rush in slow motion. If the wall arrives first, it knocks the figure over: it topples toward the camera with its arms flailing, and its blocks come apart and bounce to a stop on the floor before the run ends. The music plays from the top through each run and stops as the wall hits (`Music`). Synthesized sounds (M9), tuned to its key, play over it: the countdown tick in CLOSE CALL range, clicks, slips, the PERFECT fanfare; on a Shift Wall the music turns down, still playing, for alert beeps as the warning shows and a voice calling "SHIFT WALL" as the hole slides, then comes back up; then, once it stops, the fail's hit and "whomp whomp whooom". Capital chips carry a Shift mark, a warning shows while Caps Lock is on, and losing focus pauses the game behind a veil, with PAUSED on a heading card and a lime RESUME button over PRESS SPACE OR ENTER on a small dark card (`PauseOverlay`, M11); Space, Enter or a click resumes. F2 toggles the debug overlay. Everything is drawn in the M10b art, a dark grid stage after the user's mockup: a glossy floor grid running back to a gridded back wall at the runway's far end, meeting it at a glowing lime seam, with lit cells that breathe, squares that fall slowly and fade, and streaks running down the floor; a cream runway with thin seams and glowing lime edges, where the figure stands centered on its lane's tile and the lined-up tile is marked; walls that are dark glass display panels lined on the figure's cells, with dots at the crossings, scanlines and the glow of a neon lime frame, with a see-through cutout in an equally thick lime edge; black blocks with cream seams between their cells and a cream edge; a dark line-art bar of cream key caps with lime slashes and a square per letter; SCORE and WALL on cream cards with lime slashes in the top corners; the timing label and the SHIFT callout on solid badges in a thick ink edge; and the Caps Lock warning in bright letters inside a thick dark outline. No texture anywhere. |
 | `GameOverScene` | Final (M11 review 4) | After the user's mock, on the grid stage: one dark card in a lime edge, centered, with GAME OVER in cream Anton over a lime rule, then this run's SCORE and WALLS CLEARED (lime captions over cream numbers, the walls at the HUD's number size), parted by the bar's line; the card, Play again and its hint centered down the screen with room above and below. (Review 2 set GAME over OVER beside the card, and review 3 made it a stacked lockup.) No all-time best is kept or shown (M11 review), nor the wall the run ended on, which is always walls cleared + 1 (M11 review 2). Restart follows PLAN.md §7: input is ignored for `RESTART_LOCKOUT`, then every key must be up ("LET GO OF EVERY KEY TO PLAY AGAIN" shows meanwhile) before Space or Enter restarts, when a lime PLAY AGAIN button shows under the card over "PRESS SPACE OR ENTER". A click does nothing here, at the user's request, so a stray click can't throw the player back into a run. The music plays slowed, muffled and echoing under it (`AUDIO.gameOverMusic`), fading in as it shows, until the restart. |
 
 Shared scene helpers live in `src/scenes/` (`ui.ts`, `text-styles.ts`,
@@ -64,16 +64,26 @@ its scale places it at any depth.
   tuning constants and milestones. Read the current milestone and every
   section it touches before starting it. Design changes need the user's
   approval first.
-- **[README.md](./README.md)**: the game for a visitor (how to play, the
-  controls, scoring, with screenshots from `docs/screenshots/`), then setup,
-  commands, tests, build and the itch.io upload.
+- **[README.md](./README.md)**: the game's page for players and the jam:
+  what it is, that it is a GitHub Game Off 2026 submission, how to play,
+  Shift Walls, scoring, comfort, and the credits, then the screenshots from
+  `docs/screenshots/`. It doubles as the itch.io page's description, in the
+  style of the user's earlier jam page (https://sleepy-sam.itch.io/that-dangerous-bug):
+  a one-line pitch, then sections under emoji headings made only of bullets
+  that lead with a bold keyword, no tables, and the screenshots last, so
+  everything above them pastes into itch.io as it is and the images go to
+  its gallery. Keep that shape. Nothing for developers: setup, commands, the
+  dev URL options and the itch.io upload are in this file (Development,
+  Deploy).
 - **[CLAUDE.md](./CLAUDE.md)**: a pointer to this file for Claude Code, which
   loads CLAUDE.md automatically. Don't put rules in it.
 
 Keep AGENTS.md, PLAN.md, and README.md **in sync with reality**. When a change
 makes any of them stale (new scene or game object, new dependency, removed
 file, changed command, new tuning constant group, new deploy step), updating
-the doc is **part of that change, not a follow-up**.
+the doc is **part of that change, not a follow-up**. Anything someone else
+made that ships with the game (music, fonts, recordings) gets a line in the
+README's Credits.
 
 ---
 
@@ -148,14 +158,14 @@ vite.config.ts             # base './', @/ alias, Vitest config
 AGENTS.md                  # this file
 CLAUDE.md                  # pointer to AGENTS.md for Claude Code
 PLAN.md                    # game design + milestones
-README.md                  # the game, how to play, screenshots; setup, commands, deploy
+README.md                  # the game for players, also the itch.io description: the Game Off entry, how to play, credits, screenshots last
 docs/
   screenshots/             # README screenshots, 1280×720 PNGs from the real game (title, tutorial, play, Shift Wall, PERFECT)
 src/
   main.ts                  # Phaser game config + scene list
   config.ts                # every tunable number (PLAN.md §8), palette and fonts
   assets/
-    audio/                 # the music track and the Shift Wall's spoken "SHIFT WALL" (shift-wall.wav, the user's recording, cut to the wall's timing), the game's two sound files
+    audio/                 # the music (pixel-war-2.ogg, "Pixel War 2" by Abstraction, Ogg Vorbis at ~112 kbps) and the Shift Wall's spoken "SHIFT WALL" (shift-wall.wav, the user's recording, cut to the wall's timing), the game's two sound files
     sleepysam.png          # Sleepy Sam, for the splash (the game's one image)
   audio/
     audio-file.ts          # audioFile(): a loader that fetches and decodes a bundled sound file once
@@ -337,8 +347,25 @@ Current intentional deps:
 Requires Node `^22.12`, `^24` or `>=26` (the range Vitest 5 supports).
 
 ```
-npm run dev      # Vite dev server at http://localhost:5173
+npm install          # once
+npm run dev          # Vite dev server at http://localhost:5173
+npm test             # unit tests (Vitest), run once
+npm run test:watch   # unit tests in watch mode
+npm run check        # type check
+npm run build        # type check, then the production build to dist/
+npm run preview      # serve the built dist/ locally
 ```
+
+During play, **F2** toggles the debug overlay (the wall's state, timing,
+lanes, letters and stretch score). Tuning values live in `src/config.ts`.
+On the dev server, URL options skip ahead for playtesting; published builds
+ignore them (Domain glossary → Dev URL options):
+
+| URL | What it does |
+|---|---|
+| http://localhost:5173/?wall=13 | Every run, restarts included, starts at wall 13 |
+| http://localhost:5173/?shiftwall | Every wall is a Shift Wall |
+| http://localhost:5173/?wall=12&shiftwall | Both |
 
 The user playtests in their own browser, so agents don't start the dev server
 unless the user asks for a visual check (see Testing). When an agent does
@@ -575,9 +602,14 @@ playtest covers.
 
 ## Deploy
 
-- **Host:** itch.io, as an HTML5 game. Upload a zip of the contents of `dist/`
-  (with `index.html` at the zip root) and set the embed size to 1280×720. Steps
-  are in [README → Deploy](./README.md#deploy-itchio).
+- **Host:** itch.io, as an HTML5 game:
+  1. `npm run build`
+  2. Zip the **contents** of `dist/`, so `index.html` sits at the root of
+     the zip.
+  3. On itch.io, upload the zip as an HTML5 game and set the embed size to
+     1280×720.
+
+  Try the build first with `npm run preview`.
 - **Source:** `origin` is https://github.com/Samalmohanna1/github-game-off-2026,
   the public repo for the Game Off entry.
 - No CI and no automatic deploys. Uploads are manual.
@@ -612,7 +644,8 @@ Work through **PLAN.md §10** one milestone at a time.
    were not run.
 5. No stray debug logging or dead code. The F2 debug overlay (M7) is a
    feature, not stray logging.
-6. Docs updated (PLAN.md milestone status; README / this file if touched).
+6. Docs updated (PLAN.md milestone status; this file; the README if players
+   would notice, and its Credits if a shipped asset changed).
 7. Commit (do **not** push). Surface the PR description in chat, with the
    playtest steps.
 
@@ -867,10 +900,14 @@ Work through **PLAN.md §10** one milestone at a time.
   1 + `STREAK_STEP` × the PERFECTs already in the streak, capped at
   `MAX_MULTIPLIER`, so the first PERFECT is ×1 and the second ×1.5. Any other
   grade scores ×1 and resets the streak (PLAN.md §6).
-- **Music** — the user's track in `src/assets/audio/`, the game's one sound
-  file (added after M11), in C minor at 90 BPM, cut to loop. Boot starts
-  `loadMusic()` (`src/audio/Music.ts`), which fetches and decodes it once in
-  the background. Each run's `Music` plays it from the top as a gapless Web
+- **Music** — "Pixel War 2" from *Three Red Hearts* by Abstraction
+  (credited in the README), picked by the user and added after M11:
+  `src/assets/audio/pixel-war-2.ogg`, in C minor at 90 BPM, cut to loop. It
+  came as 256 kbps Ogg Vorbis; it ships re-encoded at q4 (about 112 kbps),
+  half the download, the same length to the sample so the loop still holds.
+  Boot starts `loadMusic()` (`src/audio/Music.ts`), which fetches and
+  decodes it once in the background, and the ready count holds on READY?
+  until it has (for at most `READY_COUNT.trackWaitMs`). Each run's `Music` plays it from the top as a gapless Web
   Audio loop, and stops it with a quick fade (`AUDIO.music.stopMs`) as the
   wall hits, so the fail's sounds play alone. The game over plays the same
   track "after the show" (`AUDIO.gameOverMusic`): slowed to 0.8, which also
@@ -878,7 +915,7 @@ Work through **PLAN.md §10** one milestone at a time.
   under the end of the whomp, until the restart. The title and the tutorial
   play **Standby** instead (below). Like the synth it goes through Phaser's
   context and master node (`webAudio()` in `src/scenes/ui.ts`), so it is
-  silent while the window is blurred and will follow the M12 mute. It is
+  silent while the window is blurred and follows the title's sound switch. It is
   mixed well under the effects (`AUDIO.music`), since the track is mastered
   loud. A browser that can't fetch or decode it plays the game without
   music. (At first it played under every screen from the title's click and
