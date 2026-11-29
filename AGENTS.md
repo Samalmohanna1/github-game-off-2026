@@ -138,6 +138,9 @@ the doc is **part of that change, not a follow-up**.
 
 ```text
 index.html                 # host page; #game is the Phaser parent
+public/                    # copied as-is to the root of dist/
+  favicon.svg              # tab icon: the wall panel (lime frame) with a jumping figure's hole, on a 16 px grid
+  favicon.ico              # the same icon as 16/32/48 PNGs, for browsers without SVG icons
 package.json               # scripts + exactly pinned dependencies
 tsconfig.json              # strict TS, @/ paths
 vite.config.ts             # base './', @/ alias, Vitest config
