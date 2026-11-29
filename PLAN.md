@@ -349,6 +349,7 @@ Built in this order (chosen after M7): feel and audio go on the grey box first, 
 
 **M12: Ship**
 - itch.io HTML5 upload (zip of `dist/`), set the embed to 1280×720, add the mocks' fullscreen and mute buttons, and test in Chrome, Firefox and Safari. (The title got its sound switch early, at the user's request: both options on a dark track, muted on the left and sound on the right, the one in force lit under a cream knob and the other faded.)
+- (Before the upload, at the user's request, a cleanup: the music was re-encoded at half its size, the page around the game matches the void, READY? waits for the track so it always comes in on the beat, and the README became the game's page for players and the jam, with the credits: idea and art direction by SleepySam, code written with AI, music by Abstraction. Setup, commands and the upload steps moved to AGENTS.md.)
 - ✅ The itch.io build plays a full run in Chrome, Firefox and Safari, both embedded and fullscreen.
 
 ### Stretch goals (only if there's time)

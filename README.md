@@ -1,10 +1,12 @@
 # SHAPE SHIFT
 
-A keyboard take on Japan's "Human Tetris", made for GitHub Game Off 2026
-(theme: SHIFT). A wall with a hole in it comes toward you. Line up under the
-hole, then hold down the letters shown to pose your figure so it fits
-through. Let go too soon, press the wrong key or run out of time, and the
-wall knocks you over.
+A keyboard take on Japan's "Human Tetris", and a submission to
+[GitHub Game Off 2026](https://itch.io/jam/game-off-2026), whose theme is
+**SHIFT**.
+
+A wall with a hole in it comes toward you. Line up under the hole, then hold
+down the letters shown to pose your figure so it fits through. Let go too
+soon, press the wrong key or run out of time, and the wall knocks you over.
 
 ![The title screen: SHAPE over a lime SHIFT on a dark card, a PLAY button, and the sound switch in the corner](docs/screenshots/title.png)
 
@@ -12,10 +14,6 @@ The theme runs through it three ways: the **Shift key** (capital letters
 need it), **shape-shifting** (your figure changes pose for every wall), and
 **shifting walls** (on Shift Walls the hole slides while the wall is on its
 way).
-
-**Status:** in development for the jam. A full run plays from the title
-through the tutorial, an endless run of walls that get harder, and the game
-over screen. Next is the itch.io release (M12 in [PLAN.md](./PLAN.md)).
 
 ## How to play
 
@@ -57,9 +55,9 @@ The game is played entirely on the keyboard, so you'll need a physical one.
 ### The tutorial
 
 When you press Play on the title, an interactive tutorial walks you through
-one real wall, one step at a time: line up, hold every letter, then see how you
-scored. The wall waits until you hold your first letter. Then READY? 3, 2, 1
-and your run begins. Press **Enter** to skip it.
+one real wall, one step at a time: line up, hold every letter, then see how
+you scored. The wall waits until you hold your first letter. Then READY?
+3, 2, 1 and your run begins. Press **Enter** to skip it.
 
 ![The tutorial's second step, HOLD ON, on a card above the bar, with c held, y waiting and b next](docs/screenshots/tutorial.png)
 
@@ -98,64 +96,19 @@ first walls take 10 s to reach you; they speed up as you go, and from wall
 
 ### Sound and comfort
 
-- Synthesized sound effects, tuned to the key of the music. A Shift Wall
+- Music under every run, with sound effects tuned to its key. A Shift Wall
   can be heard as well as seen: the music turns down for alert beeps and a
   voice calling "SHIFT WALL" as the hole moves, from the side the hole moves
-  to. The sound switch in the title's top-right corner mutes everything.
+  to, so you'll know even while you're watching your keys. The sound switch
+  in the title's top-right corner mutes everything.
 - Motion effects (screen shakes, the jolt as a hole shifts, the buttons'
   pulse) are skipped if your system asks for reduced motion.
 - Text meets WCAG AAA contrast, and a warning shows while Caps Lock is on.
 
-## Built with
+## Credits
 
-[Phaser 4](https://phaser.io), TypeScript, Vite and Vitest. Everything on
-screen is drawn in code, and the sound effects are synthesized with the Web
-Audio API, except the Shift Wall's spoken "SHIFT WALL", a recording. The fonts
-are Anton and IBM Plex Mono (SIL Open Font License), bundled from
-`@fontsource`.
-
-See [PLAN.md](./PLAN.md) for the full design and milestones, and
-[AGENTS.md](./AGENTS.md) for the working rules.
-
-## Setup
-
-Requires Node `^22.12`, `^24` or `>=26`.
-
-```
-npm install
-```
-
-## Commands
-
-| Command | What it does |
-|---|---|
-| `npm run dev` | Dev server at http://localhost:5173 |
-| `npm test` | Unit tests (Vitest), run once |
-| `npm run test:watch` | Unit tests in watch mode |
-| `npm run check` | Type check |
-| `npm run build` | Type check, then production build to `dist/` |
-| `npm run preview` | Serve the built `dist/` locally |
-
-During play, **F2** toggles a debug overlay with the wall's state, timing,
-lanes, letters and stretch score. Tuning values live in `src/config.ts`.
-
-On the dev server, URL options skip ahead for playtesting (published builds
-ignore them):
-
-| URL | What it does |
-|---|---|
-| http://localhost:5173/?wall=13 | Every run, restarts included, starts at wall 13 |
-| http://localhost:5173/?shiftwall | Every wall is a Shift Wall |
-| http://localhost:5173/?wall=12&shiftwall | Both |
-
-## Deploy (itch.io)
-
-1. `npm run build`
-2. Zip the **contents** of `dist/`, so `index.html` sits at the root of the zip.
-3. On itch.io, upload the zip as an HTML5 game and set the embed size to
-   1280×720.
-
-The build uses relative paths, so it runs from whatever folder itch.io serves
-it from. It does need to be served over HTTP: opening `dist/index.html`
-straight from disk won't work, because browsers block module scripts on
-`file://`. Use `npm run preview` to try the build locally.
+- **Idea and art direction:** SleepySam
+- **Code:** written with AI
+- **Music:** "Pixel War 2" from *Three Red Hearts* by
+  [Abstraction](https://abstractionmusic.com/)
+- **Fonts:** Anton and IBM Plex Mono, under the SIL Open Font License
